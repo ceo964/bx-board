@@ -519,7 +519,7 @@ function viewSales() {
       html += '<div class="note" style="padding:0 4px 10px">판매처별 주문 건수는 원본 대시보드가 12/1~12/7 화면으로만 내려줘서 이 표만 그대로예요. KPI와 실매출 표, 전월 비교는 고른 기간 값입니다.</div>';
     }
     html += '<section class="card"><details' + ((V.days || 0) > 10 ? '' : ' open') +
-      '><summary>일별 전체 데이터 · ' + esc(p.label) + ' (' + (V.days || 0) + '일)</summary><div class="dbody">' +
+      '><summary>일별 전체 데이터 · ' + esc(p.label) + '</summary><div class="dbody">' +
       dailyTable(V.daily, true) + '</div></details>' +
       '<div class="note">금액은 만원 단위로 줄여 썼어요. 실매출 = 주문매출 − 반품금액(주문일 기준), 취소는 처음부터 빠져요.</div></section>';
   }
