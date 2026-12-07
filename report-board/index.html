@@ -1325,7 +1325,7 @@ function viewAcct() {
     '월비용장부', tagCommon());
 
   const novRows = A.november.filter(x => isAll() || x.brand === curBrand || x.brand === 'common');
-  html += '<section class="card"><details' + (isAll() ? '' : ' open') + '><summary>11월 지출 내역 · 큰 금액부터' + (isAll() ? '' : ' (' + bn(curBrand) + ' + 공통 ' + novRows.length + '줄)') + '</summary><div class="dbody">' +
+  html += '<section class="card"><details><summary>11월 지출 내역 · 큰 금액부터' + (isAll() ? '' : ' (' + bn(curBrand) + ' + 공통 ' + novRows.length + '줄)') + '</summary><div class="dbody">' +
     '<div class="rows">' + novRows.map(x => '<div class="row"><div class="nm">' +
       (x.brand === 'common' ? tagCommon() : tagBrand(x.brand)) + esc(x.v) + ' · ' + esc(x.what) +
       '<small>' + esc(x.g) + ' · ' + esc(x.who) + ' · ' + esc(x.date) + '</small></div><div class="val">' + nf(x.amt) + '원</div></div>').join('') + '</div>' +
