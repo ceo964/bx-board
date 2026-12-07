@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>블랑코어 리포트 보드</title>
+<style>
+  :root{
+    --bg:#f3f2ee; --bg2:#eceae4; --card:#ffffff; --ink:#12141a; --muted:#6b7280;
+    --line:#e3e1da; --line2:#eeede7; --accent:#0f7a5a; --accent-soft:rgba(15,122,90,.10);
+    --up:#0f7a5a; --up-soft:rgba(15,122,90,.12);
+    --down:#c0392b; --down-soft:rgba(192,57,43,.11);
+    --warn:#b45309; --warn-soft:rgba(180,83,9,.12);
+    --mellin:#12141a; --dw:#c2415a; --blk:#4b5563;
+    --shadow:0 1px 2px rgba(18,20,26,.05), 0 8px 24px -18px rgba(18,20,26,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0d11; --bg2:#12151b; --card:#151920; --ink:#f1f3f7; --muted:#98a0b0;
+      --line:#242a34; --line2:#1c212a; --accent:#4ade9c; --accent-soft:rgba(74,222,156,.14);
+      --up:#4ade9c; --up-soft:rgba(74,222,156,.14);
+      --down:#ff8b7e; --down-soft:rgba(255,139,126,.14);
+      --warn:#fbbf24; --warn-soft:rgba(251,191,36,.14);
+      --mellin:#e8ebf1; --dw:#ff8fa3; --blk:#9aa3b2;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -20px rgba(0,0,0,.9);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+    line-height:1.45;-webkit-font-smoothing:antialiased;}
+  body{overflow-x:hidden}
+  .wrap{max-width:980px;margin:0 auto;padding:env(safe-area-inset-top) 14px calc(44px + env(safe-area-inset-bottom))}
+
+  /* header */
+  header{padding:16px 2px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--accent)}
+  h1{margin:3px 0 0;font-size:21px;font-weight:800;letter-spacing:-.035em}
+  .meta{margin-top:5px;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);display:inline-block}
+  .hbtn{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:11.5px;font-weight:700;padding:7px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
+  .hbtn.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+
+  /* tabs */
+  .tabs{position:sticky;top:0;z-index:30;display:flex;gap:5px;overflow-x:auto;padding:8px 0 7px;min-width:0;
+    background:linear-gradient(var(--bg) 72%,rgba(0,0,0,0));scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:10px 13px;border-radius:12px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;
+    white-space:nowrap;transition:.15s}
+  .tab .em{font-size:12px;margin-right:3px}
+  .tab.active{background:var(--ink);color:var(--card);border-color:var(--ink);box-shadow:var(--shadow)}
+
+  /* filters */
+  .filters{position:sticky;top:55px;z-index:25;padding:6px 0 8px;background:var(--bg);
+    display:flex;flex-direction:column;gap:7px;border-bottom:1px solid var(--line2)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg2);padding:3px;border-radius:11px}
+  .seg button{border:0;background:transparent;color:var(--muted);padding:8px 4px;border-radius:9px;
+    font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .seg button.active{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .chips{display:flex;gap:5px;overflow-x:auto;min-width:0;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);
+    font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;font-family:inherit;cursor:pointer}
+  .chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .chip[data-b="mellin"].active{color:var(--mellin);border-color:var(--mellin);background:transparent}
+  .chip[data-b="dearweather"].active{color:var(--dw);border-color:var(--dw);background:transparent}
+
+  main{display:block;padding-top:12px}
+
+  /* banner */
+  .banner{background:var(--accent-soft);border:1px solid transparent;border-radius:13px;padding:11px 13px;
+    font-size:12.5px;color:var(--ink);margin-bottom:12px;line-height:1.5}
+  .banner b{color:var(--accent)}
+  .warnbox{background:var(--warn-soft);border-radius:13px;padding:11px 13px;font-size:12px;
+    color:var(--warn);font-weight:600;margin-bottom:12px;line-height:1.5}
+
+  /* cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;
+    margin-bottom:11px;box-shadow:var(--shadow)}
+  .card.flat{box-shadow:none}
+  .hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:11px}
+  .hdr h3{margin:0;font-size:14px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+  .sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .hdr-r{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+
+  .q{width:24px;height:24px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line);
+    background:var(--bg2);color:var(--muted);font-size:11.5px;font-weight:800;line-height:1;
+    font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .q:active{transform:scale(.92)}
+  .q.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tip{display:none;margin-top:9px;padding:10px 11px;background:var(--bg2);border-radius:10px;
+    font-size:11.5px;color:var(--muted);line-height:1.55;grid-column:1/-1}
+  .tip b{display:block;color:var(--ink);font-size:11.5px;margin-bottom:3px}
+  .tip.on{display:block}
+  html.alltips .tip{display:block}
+
+  /* hero */
+  .hero{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:15px 15px 13px;margin-bottom:11px;box-shadow:var(--shadow);overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent)}
+  .hero .lab{font-size:11.5px;color:var(--muted);font-weight:700;padding-left:8px}
+  .num{font-family:'Barlow Condensed','Pretendard',sans-serif;font-size:50px;font-weight:800;
+    letter-spacing:-.02em;line-height:1;margin:2px 0 0;padding-left:6px;font-variant-numeric:tabular-nums}
+  .num small{font-size:21px;font-weight:700;margin-left:2px}
+  .hrow{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding-left:6px}
+  .pill{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px}
+  .pill.up{background:var(--up-soft);color:var(--up)}
+  .pill.down{background:var(--down-soft);color:var(--down)}
+  .pill.neu{background:var(--bg2);color:var(--muted)}
+  .stamp{position:absolute;right:13px;top:13px;transform:rotate(-7deg);border:1.5px solid var(--accent);
+    color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;
+    letter-spacing:.13em;padding:3px 6px;border-radius:4px;opacity:.75}
+
+  /* kpi grid */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .kpi{background:var(--bg2);border-radius:13px;padding:10px 11px;position:relative}
+  .kpi .k{font-size:10.5px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;
+    gap:6px;align-items:flex-start;line-height:1.3}
+  .kpi .v{font-family:'Barlow Condensed','Pretendard',sans-serif;font-size:23px;font-weight:800;
+    letter-spacing:-.01em;margin-top:3px;line-height:1.05;word-break:keep-all}
+  .kpi .v.mono{font-family:'JetBrains Mono',monospace;font-size:16px}
+  .kpi .s{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .kpi.danger{background:var(--down-soft)}
+  .kpi.danger .v{color:var(--down)}
+
+  /* rows */
+  .rows{margin-top:2px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;
+    padding:9px 0;border-top:1px dashed var(--line);font-size:12.5px}
+  .row:first-child{border-top:0}
+  .row .nm{font-weight:700;line-height:1.35}
+  .row .nm small{display:block;font-weight:600;color:var(--muted);font-size:10.5px;margin-top:1px}
+  .row .val{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:13px;text-align:right;white-space:nowrap}
+  .row .val small{display:block;font-family:'Pretendard',sans-serif;font-weight:600;font-size:10.5px;color:var(--muted)}
+  .row3{display:grid;grid-template-columns:1fr repeat(3,minmax(38px,auto));gap:6px;align-items:center;
+    padding:8px 0;border-top:1px dashed var(--line);font-size:12px}
+  .row3:first-child{border-top:0}
+  .row3 .h{font-size:10px;color:var(--muted);font-weight:700;text-align:right}
+  .row3 .n{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px}
+  .row4{display:grid;grid-template-columns:1fr repeat(4,minmax(34px,auto));gap:5px;align-items:center;
+    padding:8px 0;border-top:1px dashed var(--line);font-size:11.5px}
+  .row4 .n{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11.5px}
+  .thead{display:grid;font-size:9.5px;color:var(--muted);font-weight:700;padding-bottom:3px}
+  .thead span{text-align:right}
+  .thead span:first-child{text-align:left}
+  .thead3{grid-template-columns:1fr repeat(3,minmax(38px,auto));gap:6px}
+  .thead4{grid-template-columns:1fr repeat(4,minmax(34px,auto));gap:5px}
+
+  /* bars */
+  .bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end;height:132px;padding-top:6px}
+  .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px}
+  .col .bv{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:var(--muted)}
+  .col .tr{width:100%;max-width:30px;height:78px;background:var(--bg2);border-radius:7px;
+    display:flex;align-items:flex-end;overflow:hidden}
+  .col .fl{width:100%;background:var(--accent);border-radius:7px 7px 3px 3px;min-height:3px;transition:height .25s}
+  .col .fl.today{background:var(--ink)}
+  .col .bd{font-size:9.5px;font-weight:700;color:var(--muted)}
+
+  .pb{height:6px;border-radius:999px;background:var(--bg2);overflow:hidden;margin-top:5px}
+  .pb i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+  .pb i.mellin{background:var(--mellin)} .pb i.dw{background:var(--dw)} .pb i.blk{background:var(--blk)}
+
+  /* brand boxes */
+  .bb{border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--card)}
+  .bb+.bb{margin-top:8px}
+  .bb .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .bb .bn{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .bb .bn i{width:7px;height:7px;border-radius:2px;display:inline-block}
+  .bb .bv2{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;margin-top:2px;letter-spacing:-.01em}
+  .bb .bm{font-size:10.5px;color:var(--muted);font-weight:600;margin-top:2px}
+
+  /* badge */
+  .badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--bg2);color:var(--muted);white-space:nowrap}
+  .badge.g{background:var(--up-soft);color:var(--up)}
+  .badge.r{background:var(--down-soft);color:var(--down)}
+  .badge.y{background:var(--warn-soft);color:var(--warn)}
+  .badge.m{background:var(--accent-soft);color:var(--accent)}
+
+  /* details */
+  details{border-top:1px solid var(--line2);margin-top:10px;padding-top:8px}
+  details:first-of-type{border-top:0;margin-top:2px;padding-top:0}
+  summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--accent);
+    display:flex;align-items:center;gap:6px;padding:8px 0}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"＋";font-size:12px;margin-left:auto;color:var(--muted)}
+  details[open] summary::after{content:"－"}
+  .dbody{padding-top:8px}
+
+  /* sub tabs */
+  .subnav{display:flex;gap:5px;overflow-x:auto;min-width:0;margin-bottom:11px;padding-bottom:2px;scrollbar-width:none}
+  .subnav::-webkit-scrollbar{display:none}
+  .st{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    font-size:12px;font-weight:700;padding:8px 13px;border-radius:999px;font-family:inherit;cursor:pointer}
+  .st.active{background:var(--ink);color:var(--card);border-color:var(--ink)}
+
+  .empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
+  .note{font-size:10.5px;color:var(--muted);line-height:1.55;margin-top:9px}
+  .foot{margin-top:16px;text-align:center;font-size:10.5px;color:var(--muted);line-height:1.7}
+  a{color:var(--accent)}
+  .linkrow{display:flex;gap:8px;margin-top:12px}
+  .linkrow a,.linkrow button{flex:1;text-align:center;text-decoration:none;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);padding:12px 8px;border-radius:12px;font-size:12px;
+    font-weight:700;font-family:inherit;cursor:pointer}
+  .linkrow a.primary,.linkrow button.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
+  .chk{display:flex;gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:12px;line-height:1.5}
+  .chk:first-child{border-top:0}
+  .chk .b{flex:0 0 auto;width:16px;height:16px;border-radius:5px;background:var(--accent-soft);color:var(--accent);
+    font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .search{width:100%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;
+    padding:9px 11px;font-size:12.5px;font-family:inherit;margin-bottom:8px}
+  .search::placeholder{color:var(--muted)}
+  .stag{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:5px;
+    background:var(--bg2);color:var(--muted);margin-right:4px}
+  .stag.w{background:var(--down-soft);color:var(--down)}
+  .stag.y{background:var(--warn-soft);color:var(--warn)}
+  .stag.g{background:var(--up-soft);color:var(--up)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">BLANCCORE · DAILY REPORT</div>
+      <h1>블랑코어 리포트 보드</h1>
+      <div class="meta"><span class="dot"></span><span id="asOf">불러오는 중…</span></div>
+    </div>
+    <button class="hbtn" id="allTips" type="button">설명 보기</button>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="영역"></nav>
+
+  <div class="filters">
+    <div class="seg" id="periodTabs">
+      <button data-p="yesterday" class="active" type="button">어제</button>
+      <button data-p="week7" type="button">최근 7일</button>
+      <button data-p="month" type="button">이번 달</button>
+      <button data-p="last_month" type="button">지난달</button>
+    </div>
+    <div class="chips" id="brandChips">
+      <button class="chip active" data-b="all" type="button">통합</button>
+      <button class="chip" data-b="mellin" type="button">멜린</button>
+      <button class="chip" data-b="dearweather" type="button">디어웨더</button>
+      <button class="chip" data-b="blackser" type="button">블랙서</button>
+    </div>
+  </div>
+
+  <main id="view"></main>
+
+  <div class="linkrow">
+    <a class="primary" href="https://raspy-lake-011b.ceo-f0f.workers.dev/" target="_blank" rel="noopener">원본 대시보드 열기 ↗</a>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+let DATA = {};
+let curSection = 'overview';
+let curPeriod = 'yesterday';
+let curBrand = 'all';
+let salesTab = 'orders';
+let adsTab = 'ad';
+let custTab = 'site';
+let acctTab = 'cost';
+let stockQuery = '';
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const num = n => {
+  if (n == null || n === '') return NaN;
+  if (typeof n === 'number') return n;
+  return Number(String(n).replace(/[^0-9.\-]/g, ''));
+};
+const nf = n => { const v = num(n); if (isNaN(v)) return '-';
+  const s = Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (v < 0 ? '-' : '') + s; };
+const won = n => nf(n) + '원';
+const man = n => {
+  const v = num(n);
+  if (!v) return '0';
+  if (!v) return '0';
+  if (Math.abs(v) >= 100000000) return (v/100000000).toFixed(1) + '억';
+  if (Math.abs(v) >= 10000) return Math.round(v/10000) + '만';
+  return Math.round(v/1000) + '천';
+};
+const tipBtn = key => {
+  const t = DATA.tips && DATA.tips[key];
+  if (!t) return '';
+  return '<button class="q" type="button" data-tip="' + key + '" aria-label="설명: ' + esc(t.t) + '">?</button>';
+};
+const tipBox = key => {
+  const t = DATA.tips && DATA.tips[key];
+  if (!t) return '';
+  return '<div class="tip" data-tipbox="' + key + '"><b>' + esc(t.t) + '</b>' + esc(t.d) + '</div>';
+};
+const kpi = (k, v, s, key, tone) => '<div class="kpi' + (tone ? ' ' + tone : '') + '">' +
+  '<div class="k"><span>' + esc(k) + '</span>' + tipBtn(key) + '</div>' +
+  '<div class="v' + (String(v).length > 9 ? ' mono' : '') + '">' + esc(v) + '</div>' +
+  (s ? '<div class="s">' + esc(s) + '</div>' : '') + tipBox(key) + '</div>';
+const card = (title, sub, body, key, right) =>
+  '<section class="card"><div class="hdr"><div><h3>' + esc(title) + '</h3>' +
+  (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' +
+  '<div class="hdr-r">' + (right || '') + tipBtn(key) + '</div></div>' + body + tipBox(key) + '</section>';
+const banner = txt => '<div class="banner">' + txt + '</div>';
+const warn = txt => '<div class="warnbox">' + txt + '</div>';
+
+function pctPill(txt, up) {
+  const cls = up === true ? 'up' : (up === false ? 'down' : 'neu');
+  return '<span class="pill ' + cls + '">' + esc(txt) + '</span>';
+}
+</script>
+<script>
+/* ------------------------------------------------------------ 공통 조각 */
+const sec = id => (DATA.sections || []).find(s => s.id === id) || {};
+const periods = () => DATA.periods || {};
+const period = () => periods()[curPeriod] || {};
+const isBrand = id => curBrand === 'all' || curBrand === id;
+const BRAND_NAME = {mellin: '멜린', dearmeather: '디어웨더', dearweather: '디어웨더', blackser: '블랙서'};
+
+function brandFilter(list, key) {
+  if (curBrand === 'all') return list || [];
+  return (list || []).filter(b => b.id === curBrand || b.brand === curBrand || (curBrand === 'dearweather' && b.id === 'dearweather'));
+}
+
+function heroBlock(p) {
+  const up = p.mom_pct >= 0;
+  return '<section class="hero">' +
+    '<div class="stamp">' + esc(p.short || '') + ' 마감</div>' +
+    '<div class="lab">' + esc(p.label) + ' 실매출</div>' +
+    '<div class="hrow"><div class="num">' + nf(p.net_sales) + '<small>원</small></div>' +
+    pctPill((up ? '▲ ' : '▼ ') + Math.abs(p.mom_pct) + '%', up) + '</div>' +
+    '<div class="lab" style="margin-top:7px">' + esc(p.prev_label) + ' 실매출 ' + won(p.mom_prev) + ' 대비 · 주문매출 ' + won(p.gross_sales) + '</div>' +
+    '</section>';
+}
+
+function kpiRow(p) {
+  const roas = p.ad_spend ? Math.round(p.ad_conv / p.ad_spend * 100) : 0;
+  return '<div class="grid">' +
+    kpi('실 주문건', p.orders_net + '건', '취소 ' + p.cancels + ' · 반품 ' + p.returns + ' 제외', '실주문') +
+    kpi('반품 · 취소', p.returns + ' / ' + p.cancels + '건', '반품 ' + won(p.return_amt) + (p.return_rate != null ? ' · ' + p.return_rate + '%' : ''), '반품률') +
+    kpi('광고비', won(p.ad_spend), 'ROAS ' + roas + '% · 전환 ' + won(p.ad_conv), 'ROAS') +
+    kpi('신규 가입', p.signups + '명', (p.signup_prev != null ? '전월 ' + p.signup_prev + '명 · ' + (p.signup_pct > 0 ? '▲' : '▼') + Math.abs(p.signup_pct) + '%' : ''), '가입인원') +
+    '</div>';
+}
+
+function brandBoxes(p) {
+  const list = brandFilter(p.brands);
+  if (!list.length) return emptyBox();
+  const total = list.reduce((a, b) => a + (b.net || 0), 0) || 1;
+  return list.map(b => {
+    const share = Math.round((b.net / total) * 100);
+    return '<div class="bb"><div class="top">' +
+      '<div class="bn"><i style="background:var(--' + (b.id === 'mellin' ? 'mellin' : 'dw') + ')"></i>' + esc(b.name) + '</div>' +
+      '<span class="badge m">ROAS ' + b.roas + '%</span></div>' +
+      '<div class="bv2">' + won(b.net) + '</div>' +
+      '<div class="pb"><i class="' + (b.id === 'mellin' ? 'mellin' : 'dw') + '" style="width:' + share + '%"></i></div>' +
+      '<div class="bm">주문 ' + b.orders + ' · 취소 ' + b.cancels + ' · 반품 ' + b.returns + ' · 광고비 ' + won(b.ad_spend) + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function emptyBox(msg) {
+  return '<div class="empty">' + esc(msg || '이 브랜드는 아직 이 영역의 데이터가 연결되지 않았어요.') + '</div>';
+}
+
+function platBars(p) {
+  const list = (p.platforms || []).filter(x => isBrand(x.brand));
+  if (!list.length) return emptyBox();
+  const max = Math.max.apply(null, list.map(x => x.amt || 0).concat([1]));
+  return '<div class="rows">' + list.map(x => {
+    const w = Math.max(3, Math.round((x.amt / max) * 100));
+    return '<div style="padding:8px 0;border-top:1px dashed var(--line)">' +
+      '<div class="row" style="border:0;padding:0">' +
+      '<div class="nm">' + esc(x.name) + ' <small>' + esc(x.mom) + '</small></div>' +
+      '<div class="val">' + won(x.amt) + '</div></div>' +
+      '<div class="pb"><i class="' + (x.brand === 'mellin' ? 'mellin' : 'dw') + '" style="width:' + w + '%"></i></div>' +
+      '</div>';
+  }).join('') + '</div>';
+}
+
+function roasRows(p) {
+  let rows = p.roas_rows || [];
+  if (curBrand !== 'all') {
+    const nm = BRAND_NAME[curBrand] || '';
+    rows = rows.filter(r => String(r.channel).indexOf(nm) === 0);
+  }
+  if (!rows.length) return emptyBox();
+  return '<div class="rows">' + rows.map(r => {
+    const cls = r.roas >= 300 ? 'g' : (r.roas >= 120 ? 'y' : 'r');
+    return '<div class="row"><div class="nm">' + esc(r.channel) +
+      '<small>광고비 ' + won(r.spend) + ' → 전환 ' + won(r.conv) + '</small></div>' +
+      '<div class="val"><span class="badge ' + cls + '">' + r.roas + '%</span></div></div>';
+  }).join('') + '</div>';
+}
+
+function compareTable(p) {
+  return '<div class="rows">' + (p.compare || []).map(c =>
+    '<div class="row"><div class="nm">' + esc(c.k) + '<small>' + esc(c.prev) + ' →</small></div>' +
+    '<div class="val">' + esc(c.cur) + '<small>' + esc(c.pct) + '</small></div></div>').join('') + '</div>';
+}
+
+function dailyTable(daily, withSignup) {
+  if (!daily || !daily.length) return emptyBox();
+  const head = '<div class="row4 thead thead4"><span>날짜</span><span>주문</span><span>반품</span><span>실매출</span><span>광고비</span></div>';
+  const body = daily.map(d =>
+    '<div class="row4"><div><b>' + esc(d.d) + '</b> <span style="color:var(--muted);font-size:10px">' + esc(d.w) + '</span></div>' +
+    '<div class="n">' + d.orders + '</div><div class="n">' + d.returns + '</div>' +
+    '<div class="n">' + man(d.net) + '</div><div class="n">' + man(d.ad) + '</div></div>').join('');
+  return '<div>' + head + body + '</div>' +
+    (withSignup ? '<div class="note">가입 ' + daily.reduce((a, d) => a + (d.signups || 0), 0) + '명 · 취소 ' + daily.reduce((a, d) => a + (d.cancels || 0), 0) + '건</div>' : '');
+}
+
+function bars7() {
+  const daily = ((periods().month || {}).daily || []);
+  if (!daily.length) return emptyBox();
+  const max = Math.max.apply(null, daily.map(d => d.net).concat([1]));
+  return '<div class="bars">' + daily.map((d, i) => {
+    const h = Math.max(6, Math.round((d.net / max) * 100));
+    const last = i === daily.length - 1;
+    return '<div class="col"><div class="bv">' + man(d.net) + '</div>' +
+      '<div class="tr"><div class="fl' + (last ? ' today' : '') + '" style="height:' + h + '%"></div></div>' +
+      '<div class="bd">' + esc(d.w) + '</div></div>';
+  }).join('') + '</div>';
+}
+
+/* ------------------------------------------------------------ 1. 한눈에 보기 */
+function viewOverview() {
+  const p = period();
+  if (!p || !p.net_sales && p.net_sales !== 0) return emptyBox('데이터를 불러오지 못했어요.');
+  const s = sec('overview');
+  let html = banner('<b>한눈에 보기</b> · ' + esc(s.tip || ''));
+  html += heroBlock(p);
+  html += '<div class="card flat">' + kpiRow(p) + '</div>';
+  html += card('브랜드별 요약', p.label + ' · 실매출 · 주문 · 메타 ROAS', brandBoxes(p), '브랜드별');
+  html += card('최근 7일 실매출 흐름', '12/1 ~ 12/7 · 막대 위 숫자는 실매출(만원)', bars7(), '일별매출');
+  html += card('채널별 매출 비중', p.label + ' · 전월 같은 기간 대비', platBars(p), '채널매출');
+  html += card('광고 채널별 ROAS', '광고비 대비 구매전환값 (100%면 본전)', roasRows(p), 'ROAS');
+  html += card('전월 같은 기간 비교', esc(p.prev_label) + ' 대비', compareTable(p), '전월대비');
+  html += '<section class="card"><details><summary>일별 전체 데이터 · ' + esc(p.label) + '</summary>' +
+    '<div class="dbody">' + dailyTable(p.daily, true) + '</div></details>' +
+    '<div class="note">금액은 만원 단위로 줄여 썼어요. 실매출 = 주문매출 − 반품금액(주문일 기준), 취소는 처음부터 빠져요.</div></section>';
+  html += '<section class="card"><div class="hdr"><div><h3>오늘의 검수 메모</h3>' +
+    '<div class="sub">' + esc((DATA.slack_sync && DATA.slack_sync.latest_post) || 'angel 요약') + '</div></div></div>' +
+    (DATA.checks || []).map((c, i) => '<div class="chk"><span class="b">' + (i + 1) + '</span><span>' + esc(c) + '</span></div>').join('') +
+    '</section>';
+  return html;
+}
+
+/* ------------------------------------------------------------ 2. 매출 */
+function viewSales() {
+  const s = sec('sales');
+  const p = period();
+  const S = DATA.sales || {};
+  let html = banner('<b>매출</b> · ' + esc(S.banner || s.tip || ''));
+  html += '<div class="subnav">' +
+    [['orders', '주문'], ['returns', '반품'], ['cancels', '취소'], ['unpaid', '미입금'], ['settle', '정산·마진']]
+      .map(([k, l]) => '<button class="st' + (salesTab === k ? ' active' : '') + '" data-st="' + k + '" type="button">' + l + '</button>').join('') +
+    '</div>';
+
+  if (salesTab === 'orders') {
+    html += '<div class="card flat"><div class="grid">' +
+      S.orders.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div></div>';
+    const rows = S.orders.platform.filter(r => curBrand === 'all' || r.p.indexOf(BRAND_NAME[curBrand]) === 0);
+    html += card('판매처별 주문 · ' + p.label, '주문(반품 포함) / 취소 / 반품 / 실주문 / 반품률',
+      '<div class="row4 thead thead4"><span>판매처</span><span>주문</span><span>취소</span><span>반품</span><span>실주문</span></div>' +
+      rows.map(r => '<div class="row4"><div>' + esc(r.p) + '</div><div class="n">' + r.o + '</div><div class="n">' + r.c + '</div>' +
+        '<div class="n">' + r.r + '</div><div class="n"><b>' + r.n + '</b></div></div>').join('') +
+      (curBrand === 'all' ? '<div class="row4" style="border-top:1px solid var(--line)"><div><b>합계</b></div><div class="n"><b>' + S.orders.platform_total.o +
+        '</b></div><div class="n"><b>' + S.orders.platform_total.c + '</b></div><div class="n"><b>' + S.orders.platform_total.r +
+        '</b></div><div class="n"><b>' + S.orders.platform_total.n + '</b></div></div>' : ''),
+      '주문매출', '<span class="badge">' + esc(p.short) + '</span>') +
+      '<div class="note" style="padding:0 2px 10px">주문 = 취소를 뺀 주문(반품 포함) · 실주문 = 취소와 반품을 모두 뺀 수.</div>';
+    html += '<section class="card"><details><summary>일자별 주문건 · 판매처 × 날짜 (12월)</summary><div class="dbody">' +
+      '<div class="note">원본 대시보드의 표를 날짜별 합계로 옮겼어요. 채널별 자세한 값은 원본에서 볼 수 있습니다.</div>' +
+      dailyTable((periods().month || {}).daily || [], true) + '</div></details></section>';
+  }
+
+  if (salesTab === 'returns') {
+    const R = S.returns;
+    html += '<div class="card flat"><div class="grid">' + R.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div></div>';
+    if (curBrand === 'all' || curBrand === 'mellin') {
+      html += card('판매처별 반품', '건수 · 금액 · 반품률', '<div class="row3 thead thead3"><span>판매처</span><span>반품</span><span>금액</span><span>반품률</span></div>' +
+        R.platform.map(r => '<div class="row3"><div>' + esc(r.p) + '</div><div class="n">' + r.r + '</div><div class="n">' + man(r.amt) + '</div><div class="n">' + esc(r.rate) + '</div></div>').join(''),
+        '반품률');
+      html += card('반품 사유 · 이번 기간', p.label, '<div class="rows">' + R.reasons_period.map(x =>
+        '<div class="row"><div class="nm">' + esc(x.n) + '</div><div class="val">' + x.c + '건 <small>' + esc(x.p) + ' · ' + won(x.amt) + '</small></div></div>').join('') + '</div>', '반품금액');
+      html += '<section class="card"><details><summary>반품 사유 전체 · 6/1~12/7 (83건)</summary><div class="dbody">' +
+        '<div class="rows">' + R.reasons_all.map(x => '<div class="row"><div class="nm">' + esc(x.n) + '</div><div class="val">' + x.c + '건 <small>' + esc(x.p) + ' · ' + won(x.amt) + '</small></div></div>').join('') + '</div>' +
+        '<div class="note">합계 ' + esc(R.reasons_all_total) + '</div></div></details></section>';
+      html += card('사이즈·핏 반품이 많은 상품', '이번 기간 + 누적(묶음 주문 포함)', '<div class="rows">' + R.size_issues.map(x =>
+        '<div class="row"><div class="nm">' + esc(x.n) + '<small>최근 주문 ' + esc(x.od) + '</small></div>' +
+        '<div class="val">' + x.c + '건 <small>묶음 ' + x.b + '건</small></div></div>').join('') + '</div>', '반품건수');
+      html += card('반품 목록 · 이번 기간', '신청일 · 판매처 · 금액 · 사유(고객 정보 없음)', '<div class="rows">' + R.list.map(x =>
+        '<div class="row"><div class="nm">' + esc(x.ch) + '<small>' + esc(x.d) + ' 신청 · 주문일 ' + esc(x.od) + '</small></div>' +
+        '<div class="val">' + esc(x.amt) + '원<small>' + esc(x.why) + '</small></div></div>').join('') + '</div>');
+    } else {
+      html += emptyBox('선택한 브랜드의 반품 자료가 이 기간에 없어요.');
+    }
+  }
+
+  if (salesTab === 'cancels') {
+    const C = S.cancels;
+    html += '<div class="card flat"><div class="grid">' + C.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div></div>';
+    html += card('판매처별 취소', '건수 · 금액 · 취소율', '<div class="row3 thead thead3"><span>판매처</span><span>취소</span><span>금액</span><span>취소율</span></div>' +
+      C.platform.map(r => '<div class="row3"><div>' + esc(r.p) + '</div><div class="n">' + r.c + '</div><div class="n">' + man(r.amt) + '</div><div class="n">' + esc(r.rate) + '</div></div>').join(''), '취소건수');
+    html += card('취소 사유 · 이번 기간', p.label, '<div class="rows">' + C.reasons_period.map(x =>
+      '<div class="row"><div class="nm">' + esc(x.n) + '</div><div class="val">' + x.c + '건 <small>' + esc(x.p) + ' · ' + won(x.amt) + '</small></div></div>').join('') + '</div>', '취소금액');
+    html += '<section class="card"><details><summary>취소 사유 전체 (69건 · 3,385,436원)</summary><div class="dbody">' +
+      '<div class="rows">' + C.reasons_all.map(x => '<div class="row"><div class="nm">' + esc(x.n) + '</div><div class="val">' + x.c + '건 <small>' + esc(x.p) + '</small></div></div>').join('') + '</div></div></details></section>';
+    html += card('취소 목록 · 이번 기간', '최근 5건', '<div class="rows">' + C.list.map(x =>
+      '<div class="row"><div class="nm">' + esc(x.ch) + '<small>' + esc(x.d) + '</small></div><div class="val">' + esc(x.amt) + '원<small>' + esc(x.why) + '</small></div></div>').join('') + '</div>');
+  }
+
+  if (salesTab === 'unpaid') {
+    const U = S.unpaid;
+    html += '<div class="card flat"><div class="grid">' + U.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div></div>';
+    html += '<div class="card"><div class="empty">✅ ' + esc(U.note) + '</div></div>';
+  }
+
+  if (salesTab === 'settle') {
+    const brands = [DATA.sales.settle.mellin, DATA.sales.settle.dearweather]
+      .filter(b => curBrand === 'all' || b.name === BRAND_NAME[curBrand]);
+    if (!brands.length) html += '<div class="card">' + emptyBox() + '</div>';
+    brands.forEach(b => {
+      html += card(b.title || ('정산 · 마진율 ' + b.name), b.as_of + ' · ' + b.month,
+        '<div class="grid">' +
+        kpi('마진율', b.margin + '%', '광고비 제외 · 남는 돈 ÷ 원가 확인 매출', '마진율') +
+        kpi('남는 돈', won(b.profit), '정산 후 · 순매출 ' + man(b.net), '정산') +
+        kpi('순매출', won(b.net), '쿠폰 ' + won(b.coupon) + ' · 포인트 ' + won(b.point), '실매출') +
+        kpi('원가 확인', b.cost_checked || '—', '마진율의 분모', '마진율') +
+        '</div>' +
+        '<div style="margin-top:12px"><div class="sub" style="margin-bottom:6px">매출 100원이 이렇게 나가요</div>' +
+        '<div class="rows">' + b.split.map(x => '<div class="row"><div class="nm">' + esc(x.n) + '</div><div class="val">' + won(x.v) + '<small>' + esc(x.p) + ' · ' + nf(x.v) + '원</small></div></div>').join('') + '</div></div>' +
+        '<details><summary>월별 마진율 추이</summary><div class="dbody"><div class="rows">' +
+        b.months.map(m => '<div class="row"><div class="nm">' + esc(m.m) + '<small>순매출 ' + won(m.net) + '</small></div><div class="val">' + m.rate + '%</div></div>').join('') + '</div></div></details>' +
+        '<details><summary>판매처별 남는 돈</summary><div class="dbody"><div class="rows">' +
+        b.platform.map(x => '<div class="row"><div class="nm">' + esc(x.p) + '</div><div class="val">' + (x.profit >= 0 ? won(x.profit) : '−' + won(Math.abs(x.profit))) + '<small>마진 ' + esc(x.rate) + ' · 실매출 ' + man(x.net) + '</small></div></div>').join('') + '</div></div></details>' +
+        '<details><summary>상품별 1개 기준 마진</summary><div class="dbody"><div class="rows">' +
+        b.products.map(x => '<div class="row"><div class="nm"><span class="stag ' + (x.s === '판매 가능' ? 'g' : (x.s === '방어' ? 'y' : 'w')) + '">' + esc(x.s) + '</span>' + esc(x.n) +
+          '<small>' + x.q + '개 · 정가 ' + nf(x.price) + ' · 원가 ' + nf(x.cost) + '</small></div>' +
+          '<div class="val">' + esc(x.rate) + '<small>' + (x.left >= 0 ? '+' : '−') + nf(Math.abs(x.left)) + '원</small></div></div>').join('') + '</div>' +
+          '<div class="note">마진율 = 남는 돈 ÷ 원가 확인 매출 · 광고비는 넣지 않았어요.</div></div></details>',
+        '마진율', '<span class="badge">' + esc(b.name) + '</span>');
+    });
+  }
+  return html;
+}
+</script>
+<script>
+/* ------------------------------------------------------------ 3. 광고 */
+function viewAds() {
+  const A = DATA.ads || {};
+  const s = sec('ads');
+  let html = banner('<b>광고·마케팅</b> · ' + esc(A.banner || s.tip || ''));
+  html += '<div class="subnav">' +
+    [['ad', '광고'], ['sns', 'SNS']].map(([k, l]) =>
+      '<button class="st' + (adsTab === k ? ' active' : '') + '" data-at="' + k + '" type="button">' + l + '</button>').join('') +
+    '</div>';
+
+  if (adsTab === 'ad') {
+    const brands = [A.mellin, A.dearweather].filter(b => !b || true).filter(b => curBrand === 'all' || b.name === BRAND_NAME[curBrand]);
+    if (!brands.length) html += '<div class="card">' + emptyBox() + '</div>';
+    brands.forEach(b => {
+      html += card(b.name + ' 메타 광고', A.period_label,
+        '<div class="grid">' + b.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div>' +
+        '<div class="note">구매는 메타 기준(클릭 후 7일 · 조회 후 1일)이라 실제 주문 매출과 다를 수 있어요.</div>',
+        '광고비', '<span class="badge m">' + esc(b.name) + '</span>');
+      html += card(b.name + ' 일별 광고', '12/1~12/7 · 하루 한 줄',
+        '<div class="row4 thead thead4"><span>날짜</span><span>광고비</span><span>구매</span><span>전환값</span><span>ROAS</span></div>' +
+        b.daily.map(d => '<div class="row4"><div><b>' + esc(d.d) + '</b> <span style="color:var(--muted);font-size:10px">' + esc(d.w) + '</span></div>' +
+          '<div class="n">' + nf(d.ad) + '</div><div class="n">' + d.buy + '</div><div class="n">' + man(d.conv) + '</div>' +
+          '<div class="n"><b>' + d.roas + '%</b></div></div>').join('') +
+        '<div class="row4" style="border-top:1px solid var(--line)"><div><b>합계</b></div><div class="n"><b>' + nf(b.total.ad) + '</b></div>' +
+        '<div class="n"><b>' + b.total.buy + '</b></div><div class="n"><b>' + man(b.total.conv) + '</b></div><div class="n"><b>' + b.total.roas + '%</b></div></div>' +
+        '<details><summary>노출 · 클릭 · CPM · CPC 자세히</summary><div class="dbody">' +
+        '<div class="row4 thead thead4"><span>날짜</span><span>노출</span><span>클릭</span><span>CTR</span><span>CPC</span></div>' +
+        b.daily.map(d => '<div class="row4"><div>' + esc(d.d) + '</div><div class="n">' + nf(d.imp) + '</div><div class="n">' + d.clk + '</div>' +
+          '<div class="n">' + esc(d.ctr) + '</div><div class="n">' + nf(d.cpc) + '</div></div>').join('') + '</div></details>',
+        'ROAS');
+      html += card('광고 소재 TOP 3 · ' + b.name, '이번 주 · 위에서 고른 기간 기준',
+        '<div class="rows">' + b.top3.map(x => '<div class="row"><div class="nm">' + esc(x.n) +
+          '<small>광고비 ' + esc(x.ad) + '원 · 구매 ' + x.buy + ' · 장바구니 ' + x.cart + ' · CTR ' + esc(x.ctr) + '</small></div>' +
+          '<div class="val"><span class="badge ' + (parseInt(x.roas) >= 300 ? 'g' : (parseInt(x.roas) >= 120 ? 'y' : 'r')) + '">' + esc(x.roas) + '</span></div></div>').join('') + '</div>', 'ROAS');
+      html += card('지금 집행 중인 소재', b.name + ' · 자료 기준일 12/7',
+        '<div class="rows">' + b.active.map(x => '<div class="row"><div class="nm">' + esc(x.n) +
+          '<small>12/7 ' + esc(x.today) + '원 · 최근 7일 ' + esc(x.w7) + '원 · 구매 ' + x.buy + '</small></div>' +
+          '<div class="val">' + esc(x.roas) + '</div></div>').join('') + '</div>' +
+        '<div class="note">중단(12/7 광고비 0원) ' + b.stopped.count + '개 · ' + esc(b.stopped.note) + '</div>', '집행일수');
+      html += card('광고로 매출이 난 곳', b.name + ' · 판매 채널별',
+        '<div class="rows">' + b.channels.map(x => '<div class="row"><div class="nm">' + esc(x.p) +
+          '<small>' + esc(x.ad) + ' · 광고비 ' + esc(x.adspend) + ' · 구매 ' + esc(x.buy) + '</small></div>' +
+          '<div class="val">' + esc(x.net) + '원<small>' + esc(x.note) + '</small></div></div>').join('') + '</div>' +
+        (b.platform_tbl ? '<details><summary>플랫폼별 광고 표</summary><div class="dbody"><div class="row4 thead thead4"><span>플랫폼</span><span>광고비</span><span>구매</span><span>전환값</span><span>ROAS</span></div>' +
+          b.platform_tbl.map(x => '<div class="row4"><div>' + esc(x.p) + '</div><div class="n">' + nf(x.ad) + '</div><div class="n">' + x.buy + '</div><div class="n">' + man(x.conv) + '</div><div class="n">' + esc(x.roas) + '</div></div>').join('') + '</div></details>' : '') +
+        (b.other && b.other.length ? '<details open><summary>다른 플랫폼 광고</summary><div class="dbody"><div class="rows">' +
+          b.other.map(x => '<div class="row"><div class="nm">' + esc(x.n) + '<small>' + esc(x.s) + '</small></div><div class="val" style="font-size:11px">' + esc(x.m) + '</div></div>').join('') + '</div></div></details>' : ''),
+        '채널매출');
+    });
+    html += '<div class="note" style="padding:0 4px 10px">멜린과 디어웨더 광고는 합치지 않았어요. 플랫폼마다 구매 인정 기준(메타 7일·지그재그 7일·에이블리 14일)이 달라서 표끼리 더하면 안 됩니다.</div>';
+  } else {
+    const N = A.sns || {};
+    if (curBrand === 'dearweather' || curBrand === 'blackser') {
+      html += '<div class="card">' + emptyBox('SNS는 브랜드마다 항목이 달라 따로 보여요. 지금은 멜린 계정 자료만 연결돼 있어요.') + '</div>';
+    } else {
+      html += card('멜린 인스타 팔로워', '@mellin.kr · 12/08 00:07 화면 확인',
+        '<div class="grid">' + kpi('현재 팔로워', N.followers.now + '명', '12/7 기록', '가입인원') +
+        kpi('직전 기록 대비', String(N.followers.prev), '12/6 548명 → 12/7 548명', '가입인원') +
+        kpi('7일 전 대비', '+' + N.followers.week, '11/30 기록과 비교', '가입인원') +
+        kpi('기록 시작', N.followers.since, N.followers.days + '일치 기록', '가입인원') + '</div>',
+        '가입인원', '<span class="badge">멜린</span>');
+      html += card('멜린 DM 발송 → 신청', '전체 기간 누적',
+        '<div class="grid">' + kpi('총 DM 발송', N.dm.sent, '전달 확인분 합계', '가입인원') +
+        kpi('총 신청·가입', N.dm.applied, '발송 대비 ' + N.dm.rate, '가입인원') + '</div>' +
+        '<div class="rows" style="margin-top:10px">' + N.dm.rows.map(x => '<div class="row"><div class="nm">' + esc(x.k) +
+          '<small>' + esc(x.d) + '</small></div><div class="val">' + nf(x.sent) + '명<small>신청 ' + x.n + ' · ' + esc(x.p) + '</small></div></div>').join('') + '</div>');
+      html += card('협찬 출고 → 업로드', '11/22 기준',
+        '<div class="grid">' + kpi('출고(계정 확인)', N.shipping.out + '명', '같은 인스타 ID는 1명', '가입인원') +
+        kpi('업로드 완료', N.shipping.uploaded + '명', N.shipping.uploaded_pct + ' · 멜린 태그 확인', '가입인원') +
+        kpi('그중 공홈 후기', N.shipping.review + '명', '나머지는 릴스·신규', '가입인원') +
+        kpi('업로드 대기', N.shipping.waiting + '명', '출고 후 태그 게시물 없음', '가입인원') + '</div>');
+      html += card('협찬 상품 남은 수량', '제공 수량 − 구글폼 신청(실시간)',
+        '<div class="grid">' + kpi('전일 신청', String(N.gift_stock.yesterday), '구글폼 · 실시간', '가입인원') +
+        kpi('남은 수량', String(N.gift_stock.left), '제공 − 누적 신청', '가입인원') +
+        kpi('마감 옵션', N.gift_stock.closed, '폼 응답 시트 기준', '가입인원') + '</div>');
+    }
+  }
+  return html;
+}
+
+/* ------------------------------------------------------------ 4. 고객·사이트 */
+function viewCustomer() {
+  const C = DATA.customer || {};
+  const s = sec('customer');
+  let html = banner('<b>고객·사이트</b> · ' + esc(C.banner || s.tip || ''));
+  html += '<div class="subnav">' +
+    [['site', '사이트 분석'], ['signup', '회원가입']].map(([k, l]) =>
+      '<button class="st' + (custTab === k ? ' active' : '') + '" data-ct="' + k + '" type="button">' + l + '</button>').join('') + '</div>';
+
+  if (custTab === 'site') {
+    html += '<div class="note" style="margin-bottom:10px">' + esc(C.site_date) + '</div>';
+    if (curBrand === 'blackser') return html + '<div class="card">' + emptyBox('블랙서 사이트 분석은 아직 연결되지 않았어요.') + '</div>';
+    ['mellin', 'dearweather'].forEach(id => {
+      if (!isBrand(id)) return;
+      const b = C.site[id];
+      html += card(b.name + ' 사이트 현황', b.data_from + ' · GA4',
+        '<div class="grid">' + b.kpi.map(k => kpi(k.k, k.v, k.s, '퍼널')).join('') + '</div>', '퍼널', '<span class="badge">' + esc(b.name) + '</span>');
+      html += card(b.name + ' 어디서 빠지나', '단계별 남은 사람 · 빨간 줄이 가장 많이 빠지는 곳',
+        '<div class="rows">' + b.funnel.map(f => '<div class="row"><div class="nm">' + esc(f.s) +
+          (f.worst ? ' <span class="badge r">최대 이탈</span>' : '') +
+          '<small>방문자 대비 ' + esc(f.p) + (f.drop ? ' · 빠진 수 ' + esc(f.drop) : '') + '</small></div>' +
+          '<div class="val">' + esc(f.n) + (f.rate ? '<small>이탈 ' + esc(f.rate) + '</small>' : '') + '</div></div>').join('') + '</div>' +
+        '<div class="note">세션 ' + b.session + '회(직전 ' + b.prev_session + ') · ' + esc(b.worst) + '</div>', '퍼널');
+    });
+  } else {
+    const S = C.signup;
+    html += '<div class="card flat"><div class="grid">' + S.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div></div>';
+    html += card('일별 회원가입', '12/1~12/7 · 멜린 / 디어웨더 / 누적',
+      '<div class="row4 thead thead4"><span>날짜</span><span>멜린</span><span>디어</span><span>가입</span><span>누적</span></div>' +
+      S.daily.map(d => '<div class="row4"><div><b>' + esc(d.d) + '</b> <span style="color:var(--muted);font-size:10px">' + esc(d.w) + '</span></div>' +
+        '<div class="n">' + d.m + '</div><div class="n">' + d.dw + '</div><div class="n"><b>' + d.sum + '</b></div><div class="n">' + nf(d.total) + '</div></div>').join(''),
+      '가입인원');
+    html += card('월별 회원가입', '6/1~12/7',
+      '<div class="row3 thead thead3"><span>월</span><span>가입</span><span>하루 평균</span><span></span></div>' +
+      S.monthly.map(m => '<div class="row3"><div>' + esc(m.m) + '</div><div class="n">' + m.c + '</div><div class="n">' + m.avg + '</div><div class="n"></div></div>').join('') +
+      '<div class="note">' + esc(S.note) + '</div>', '누적회원');
+  }
+  return html;
+}
+
+/* ------------------------------------------------------------ 5. 재고·리오더 */
+function stockStatusTag(row) {
+  const st = row[5] || '';
+  const sold = (st.match(/품절(\d+)/) || [])[1] | 0;
+  const warnN = (st.match(/경고(\d+)/) || [])[1] | 0;
+  return {sold: sold, warn: warnN, reorder: row[8] || '-'};
+}
+function stockRowsHtml() {
+  const list = (DATA.stock.products || []).filter(r =>
+    !stockQuery || (r[0] + ' ' + r[9]).toLowerCase().indexOf(stockQuery.toLowerCase()) >= 0);
+  if (!list.length) return emptyBox('검색 결과가 없어요.');
+  return '<div class="rows">' + list.map(r => {
+    const meta = stockStatusTag(r);
+    const worst = meta.sold > 0 ? 'w' : (meta.warn > 0 ? 'y' : 'g');
+    const label = meta.sold > 0 ? ('품절 ' + meta.sold) : (meta.warn > 0 ? ('경고 ' + meta.warn) : '정상');
+    return '<div class="row" style="padding:10px 0"><div class="nm">' +
+      '<span class="stag ' + worst + '">' + label + '</span>' + esc(r[0]) +
+      '<small>' + esc(r[9]) + ' · 초도 ' + r[2] + ' · 누적판매 ' + r[4] + ' · 7일 ' + r[6] + '개</small></div>' +
+      '<div class="val">' + r[1] + '개' + (meta.reorder !== '-' ? '<small style="color:var(--accent)">' + esc(meta.reorder) + '</small>' : '<small>재고</small>') + '</div></div>';
+  }).join('') + '</div>';
+}
+function viewStock() {
+  const K = DATA.stock || {};
+  const s = sec('stock');
+  let html = banner('<b>재고·리오더</b> · ' + esc(K.banner || s.tip || ''));
+  if (!isBrand('mellin')) {
+    return html + '<div class="card">' + emptyBox('디어웨더·블랙서 재고는 아직 대시보드에 연결되지 않았어요. 멜린 재고만 볼 수 있습니다.') + '</div>';
+  }
+  html += '<div class="card flat"><div class="grid">' + K.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div>' +
+    '<div class="note">' + esc(K.as_of) + '</div></div>';
+  html += card('지금 리오더·검토할 상품', '경고 재고 + 7일 판매 5건 이상',
+    '<div class="rows">' + K.reorder.map(x => '<div class="row"><div class="nm">' + esc(x[0]) + '<small>7일 최다 ' + x[3] + '건</small></div>' +
+      '<div class="val">' + x[2] + '개<small>' + esc(x[1]) + '</small></div></div>').join('') + '</div>' +
+    '<div class="note">' + esc(K.rule) + '</div>', '리오더판단');
+  html += card('전체 상품 74개 · 옵션 421개', '경고가 많은 순 · 상품을 눌러 옵션 보기는 원본에서',
+    '<input class="search" id="stockSearch" placeholder="상품명·시즌으로 찾기" value="' + esc(stockQuery) + '">' +
+    '<div id="stockList">' + stockRowsHtml() + '</div>', '경고');
+  return html;
+}
+
+/* ------------------------------------------------------------ 6. 운영·CS */
+function viewOps() {
+  const O = DATA.ops || {};
+  const s = sec('ops');
+  let html = banner('<b>운영·CS</b> · ' + esc(O.banner || s.tip || ''));
+  html += warn('⏱ ' + esc(O.stale || ''));
+  if (curBrand === 'blackser') return html + '<div class="card">' + emptyBox('블랙서 운영·CS 자료는 아직 없어요.') + '</div>';
+  ['mellin', 'dearweather'].forEach(id => {
+    if (!isBrand(id)) return;
+    const b = O[id];
+    html += '<div class="card flat"><div class="grid">' + b.now.map(k =>
+      kpi(k.k, k.v, k.s, k.tip, k.tone === 'danger' ? 'danger' : '')).join('') + '</div></div>';
+    html += card(b.name + ' 배송 지연', '지연·임박 ' + b.delays.length + '건만 · 전체 ' + b.delay_total + '건',
+      '<div class="rows">' + b.delays.map(d => '<div class="row"><div class="nm">' + esc(d.item) +
+        '<small>' + esc(d.mall) + ' · ' + esc(d.no) + ' · 결제 ' + esc(d.paid) + ' · 기한 ' + esc(d.due) + '</small>' +
+        '<small style="color:var(--warn);font-weight:700">' + esc(d.memo) + '</small></div>' +
+        '<div class="val"><span class="badge r">' + esc(d.st) + '</span></div></div>').join('') + '</div>', '배송지연');
+    html += card(b.name + ' CS 접수 · 답변', '최근 접수순 · 답변 기한 = 접수 후 1영업일 23:59',
+      '<div class="rows">' + b.cs.map(c => '<div class="row"><div class="nm">' + esc(c.item) +
+        '<small>' + esc(c.at) + ' · ' + esc(c.ch) + ' · ' + esc(c.issue) + '</small>' +
+        (c.due && c.due !== '-' ? '<small>기한 ' + esc(c.due) + '</small>' : '') + '</div>' +
+        '<div class="val" style="font-size:11px">' + esc(c.ans) + '</div></div>').join('') + '</div>' +
+      '<div class="note">새로 들어온 미답변: ' + esc(b.unread) + '</div>', 'CS');
+    if (b.issue_top) {
+      html += card(b.name + ' 상품별 CS가 많은 순', '재입고 문의 + 반품 접수 + 기타 문의',
+        '<div class="row4 thead thead4"><span>상품</span><span>합계</span><span>반품</span><span>사이즈</span><span>재입고</span></div>' +
+        b.issue_top.map(x => '<div class="row4"><div>' + esc(x.n) + '</div><div class="n"><b>' + x.c + '</b></div>' +
+          '<div class="n">' + x.r + '</div><div class="n">' + x.fit + '</div><div class="n">' + x.restock + '</div></div>').join('') +
+        '<div class="note">반품 접수는 6/23~11/23, 재입고·기타 문의는 10/13~11/23 자료예요. 기간이 달라 단순 합계는 참고용이에요.</div>', 'CS');
+      html += card(b.name + ' 재입고 문의 · 반품 사유 분포', '6/23~11/25 · 반품 72건',
+        '<div class="rows">' + b.restock.map(x => '<div class="row"><div class="nm">' + esc(x.n) +
+          '<small>' + esc(x.ch) + ' · 마지막 ' + esc(x.last) + '</small></div><div class="val">' + x.c + '건</div></div>').join('') + '</div>' +
+        '<div class="rows" style="margin-top:8px">' + b.return_reasons.map(x => '<div class="row"><div class="nm">' + esc(x.n) + '</div><div class="val">' + x.c + '건</div></div>').join('') + '</div>', '반품건수');
+    }
+  });
+  html += '<div class="note" style="padding:0 4px 10px">원본 대시보드의 「업무 지시」 하위 탭(AI 작업 요청·승인 상태)은 이 화면에 넣지 않았어요. 필요하면 위의 원본 대시보드에서 볼 수 있습니다.</div>';
+  return html;
+}
+</script>
+<script>
+/* ------------------------------------------------------------ 7. 결산 */
+function viewReview() {
+  const R = DATA.review || {};
+  const s = sec('review');
+  let html = banner('<b>결산</b> · ' + esc(R.banner || s.tip || ''));
+  const brands = [R.mellin, R.dearweather].filter(b => curBrand === 'all' || b.name === BRAND_NAME[curBrand]);
+  if (!brands.length) return html + '<div class="card">' + emptyBox() + '</div>';
+  brands.forEach(b => {
+    html += card(b.name + ' · ' + b.month_label, '지난달 마감 기준',
+      '<div class="grid">' + b.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div>', '실매출', '<span class="badge m">' + esc(b.name) + '</span>');
+    html += card(b.name + ' 전월 대비', '10월 → 11월',
+      '<div class="row3 thead thead3"><span>항목</span><span>10월</span><span>11월</span><span>변화</span></div>' +
+      b.compare.map(c => '<div class="row3"><div>' + esc(c.k) + '</div><div class="n">' + esc(c.a) + '</div><div class="n"><b>' + esc(c.b) + '</b></div>' +
+        '<div class="n" style="color:' + (c.up === false ? 'var(--down)' : (c.up === true ? 'var(--up)' : 'var(--muted)')) + '">' + esc(c.d) + '</div></div>').join(''), '전월대비');
+    html += card(b.name + ' 플랫폼별 결산', '실매출 · 비중 · 주문 · 반품',
+      '<div class="row4 thead thead4"><span>플랫폼</span><span>실매출</span><span>비중</span><span>주문</span><span>반품률</span></div>' +
+      b.platform.map(x => '<div class="row4"><div>' + esc(x.p) + '</div><div class="n">' + man(x.net) + '</div><div class="n">' + esc(x.share) + '</div>' +
+        '<div class="n">' + x.o + '</div><div class="n">' + esc(x.rr) + '</div></div>').join(''), '채널매출');
+    html += card(b.name + ' 월별 실매출', '6월~11월',
+      '<div class="rows">' + b.monthly.map(m => '<div class="row"><div class="nm">' + esc(m.m) + '</div><div class="val">' + esc(m.v) + '</div></div>').join('') + '</div>', '실매출');
+    html += card(b.name + ' 반품 사유', '11월 · 반품 ' + (b.reasons.reduce((a, x) => a + x.c, 0)) + '건',
+      '<div class="rows">' + b.reasons.map(x => '<div class="row"><div class="nm">' + esc(x.n) + '</div><div class="val">' + x.c + '건<small>' + esc(x.p) + ' · ' + won(x.amt) + '</small></div></div>').join('') + '</div>', '반품금액');
+    if (b.ads) {
+      html += card(b.name + ' 11월 광고 성과', '메타 광고관리자 기준 · 소재 ' + b.ads.creatives + '개',
+        '<div class="grid">' + kpi('광고비', b.ads.spend, '실매출의 32.1%', '광고비') +
+        kpi('ROAS', b.ads.roas, '구매전환값 ' + b.ads.conv, 'ROAS') +
+        kpi('구매', b.ads.buy + '건', '구매당 ' + b.ads.cpa, '광고구매') +
+        kpi('광고매출 − 광고비', b.ads.profit, '남은 광고 수익', '정산') + '</div>', '광고비');
+    }
+    if (b.creative_top && b.creative_top.length) {
+      html += card(b.name + ' 소재별 성과 상위 10', '성과 좋은 순 · 🟢300%↑ 🟡200%↑ 🔴200%↓',
+        '<div class="rows">' + b.creative_top.map(x => '<div class="row"><div class="nm">' + x.r + '. ' + esc(x.n) +
+          '<small>' + esc(x.days) + ' · 광고비 ' + nf(x.ad) + ' · 구매 ' + x.buy + ' · 구매당 ' + nf(x.cpa) + ' · CTR ' + esc(x.ctr) + '</small></div>' +
+          '<div class="val"><span class="badge ' + (parseInt(x.roas) >= 300 ? 'g' : (parseInt(x.roas) >= 200 ? 'y' : 'r')) + '">' + esc(x.roas) + '</span></div></div>').join('') + '</div>', 'ROAS');
+    }
+    html += '<div class="note" style="margin:-2px 4px 12px">' + esc(b.note) + '</div>';
+  });
+  html += '<div class="note" style="padding:0 4px 10px">원본 대시보드의 「주간 분석」 하위 탭은 이 화면에 넣지 않았어요.</div>';
+  return html;
+}
+
+/* ------------------------------------------------------------ 8. 회계 */
+function viewAcct() {
+  const A = DATA.acct || {};
+  const s = sec('acct');
+  let html = banner('<b>회계</b> · ' + esc(A.banner || s.tip || ''));
+  if (curBrand !== 'all') html += warn('회계는 회사 공통 장부예요. 브랜드별로 나뉘지 않습니다.');
+  html += '<div class="note" style="margin-bottom:9px">' + esc(A.as_of) + '</div>';
+  html += '<div class="card flat"><div class="grid">' + A.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') + '</div></div>';
+  html += card('11월 구역별 지출', '월 예산 시트 · 66줄',
+    '<div class="rows">' + A.groups.map(g => '<div class="row"><div class="nm">' + esc(g.n) + '<small>' + g.c + '줄</small></div>' +
+      '<div class="val">' + won(g.v) + '<small>' + Math.round(g.v / 9369936 * 100) + '%</small></div></div>').join('') + '</div>', '월비용장부');
+  html += '<section class="card"><details><summary>11월 지출 내역 · 큰 금액부터</summary><div class="dbody">' +
+    '<div class="rows">' + A.november.map(x => '<div class="row"><div class="nm">' + esc(x.v) + ' · ' + esc(x.what) +
+      '<small>' + esc(x.g) + ' · ' + esc(x.who) + ' · ' + esc(x.date) + '</small></div><div class="val">' + nf(x.amt) + '원</div></div>').join('') + '</div>' +
+    '<div class="note">' + esc(A.november_note) + '</div></div></details></section>';
+  html += '<section class="card"><details><summary>매달 나가는 비용 · 3개월 이상 기록된 업체</summary><div class="dbody">' +
+    '<div class="note" style="margin-bottom:6px">5월 → 11월(원) · 「-」는 그 달 기록이 없다는 뜻 · 빨간 이름은 9월 이후 기록이 끊긴 곳</div>' +
+    '<div class="rows">' + A.recurring.map(r => {
+      const vals = r.vals.map((v, i) => v === '-' ? '' : nf(v)).join(' · ');
+      const stopped = r.v.indexOf('9월 이후') >= 0;
+      return '<div class="row"><div class="nm" style="' + (stopped ? 'color:var(--down)' : '') + '">' + esc(r.v) +
+        '<small>' + r.vals.map((v, i) => (A.recurring_months[i] || '') + ' ' + (v === '-' ? '—' : nf(v))).join(' | ') + '</small></div>' +
+        '<div class="val" style="font-size:10.5px">' + (r.vals[6] === '-' ? '기록 없음' : nf(r.vals[6]) + '원') + '</div></div>';
+    }).join('') + '</div></div></details></section>';
+  html += card('놓친 월 지출 후보', '메일에서 찾은 것 · 장부에 넣은 것과 더 확인할 것',
+    '<div class="rows">' + A.missed.map(m => '<div class="row"><div class="nm">' + esc(m.v) +
+      '<small>' + esc(m.kind) + ' · ' + esc(m.amt) + '</small><small style="color:var(--warn)">' + esc(m.next) + '</small></div>' +
+      '<div class="val"><span class="badge ' + (m.st.indexOf('넣음') >= 0 ? 'g' : 'y') + '">' + esc(m.st) + '</span></div></div>').join('') + '</div>', '놓친지출');
+  html += '<div class="note" style="padding:0 4px 10px">원본 대시보드의 「사입 장부」·「광고 장부」 하위 탭은 이 화면에 넣지 않았어요(월 비용 장부만 담았습니다).</div>';
+  return html;
+}
+
+/* ------------------------------------------------------------ 탭 · 이벤트 */
+const VIEWS = {overview: viewOverview, sales: viewSales, ads: viewAds, customer: viewCustomer,
+  stock: viewStock, ops: viewOps, review: viewReview, acct: viewAcct};
+
+function renderTabs() {
+  $('#tabs').innerHTML = (DATA.sections || []).map(s =>
+    '<button class="tab' + (curSection === s.id ? ' active' : '') + '" data-sec="' + s.id + '" type="button">' +
+    '<span class="em">' + s.emoji + '</span>' + esc(s.label) + '</button>').join('');
+}
+
+function render() {
+  renderTabs();
+  const fn = VIEWS[curSection] || viewOverview;
+  const v = $('#view');
+  v.innerHTML = fn();
+  window.scrollTo({top: 0, behavior: 'instant' in window ? 'instant' : 'auto'});
+  const p = period();
+  $('#asOf').textContent = (DATA.as_of || '') + (p && p.label ? ' · ' + p.label : '');
+  $('#foot').innerHTML = '출처: 블랑코어 통합 대시보드 · 8개 영역 전체 · 매일 아침 전일 마감 기준<br>' +
+    '숫자 옆 <b>?</b> 를 누르면 그 지표의 계산 기준이 열립니다.';
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tip]');
+  if (t && t.classList.contains('q')) {
+    const key = t.getAttribute('data-tip');
+    let el = t.parentElement, box = null;
+    while (el) {
+      box = Array.prototype.slice.call(el.children).filter(c => c.getAttribute && c.getAttribute('data-tipbox') === key)[0] || null;
+      if (box) break;
+      el = el.parentElement;
+    }
+    if (box) { box.classList.toggle('on'); t.classList.toggle('on', box.classList.contains('on')); }
+    return;
+  }
+  const tab = e.target.closest('[data-sec]');
+  if (tab) { curSection = tab.getAttribute('data-sec'); render(); return; }
+  const per = e.target.closest('#periodTabs button');
+  if (per) {
+    curPeriod = per.getAttribute('data-p');
+    document.querySelectorAll('#periodTabs button').forEach(b => b.classList.toggle('active', b === per));
+    render(); return;
+  }
+  const br = e.target.closest('#brandChips .chip');
+  if (br) {
+    curBrand = br.getAttribute('data-b');
+    document.querySelectorAll('#brandChips .chip').forEach(b => b.classList.toggle('active', b === br));
+    render(); return;
+  }
+  const st = e.target.closest('[data-st]');
+  if (st) { salesTab = st.getAttribute('data-st'); render(); return; }
+  const at = e.target.closest('[data-at]');
+  if (at) { adsTab = at.getAttribute('data-at'); render(); return; }
+  const ct = e.target.closest('[data-ct]');
+  if (ct) { custTab = ct.getAttribute('data-ct'); render(); return; }
+});
+
+$('#allTips') && $('#allTips').addEventListener('click', () => {
+  const on = document.documentElement.classList.toggle('alltips');
+  $('#allTips').classList.toggle('on', on);
+  $('#allTips').textContent = on ? '설명 숨기기' : '설명 보기';
+});
+
+document.addEventListener('input', e => {
+  if (e.target && e.target.id === 'stockSearch') {
+    stockQuery = e.target.value;
+    const box = document.getElementById('stockList');
+    if (box) box.innerHTML = stockRowsHtml();
+  }
+});
+
+/* 정적 배포용: 백엔드(/api/load) 대신 빌드 시점에 내려받은 데이터를 그대로 내장 */
+window.initialData = {"acct":{"as_of":"월 예산 시트 · 회사 공통 · 12/2 읽음 · 장부에 넣은 줄은 모두 draft(검증 전)","banner":"매달 나가는 돈(월 예산 시트)과 메일에서 찾은 놓친 지출을 모아 둔 곳이에요. 사입·광고·디자인 같은 팀별 지출을 한눈에 봅니다.","groups":[{"c":47,"n":"사입","v":3597500},{"c":3,"n":"마케팅팀","v":3279887},{"c":6,"n":"디자인팀","v":753294},{"c":10,"n":"기타","v":1739255}],"kpi":[{"k":"11월 기록 합계","s":"66줄 · 월 예산 시트 기준","tip":"월비용장부","v":"9,369,936원"},{"k":"최근 3개월 합계","s":"9~11월(고정비 기록이 빠진 달)","tip":"월비용장부","v":"24,384,733원"},{"k":"장부에 넣은 놓친 지출","s":"채널톡 2줄 · Suno 1줄","tip":"놓친지출","v":"3건"},{"k":"확인 더 필요한 후보","s":"금액·증빙이 없어 못 넣은 것","tip":"놓친지출","v":"6건"}],"missed":[{"amt":"9/24 11,000원 · 10/24 11,968원","kind":"월 사용료/추가 사용분","next":"11/24쯤 다음 결제 예상(추정)","st":"장부에 넣음","v":"채널톡"},{"amt":"11/14 16,500원","kind":"구독(월 여부 미확인)","next":"월 구독인지 1회성인지 확인 필요","st":"장부에 넣음","v":"Suno (AI 음악)"},{"amt":"10/22 Pro $20 + 업그레이드 $80.03 · 10/26 Max $100","kind":"월 구독","next":"카드 명세서 원화 금액 필요","st":"원화 금액 확인 필요","v":"Anthropic (Claude)"},{"amt":"매월 8일 청구(보안메일이라 금액 못 읽음)","kind":"월 통신비","next":"청구 금액 필요","st":"금액 확인 필요","v":"LG U+ 오피스넷"},{"amt":"지그재그·29CM·W컨셉·네이버파이낸셜 등","kind":"수수료 또는 광고비","next":"홈택스 매입 세금계산서에서 확인","st":"금액 확인 필요","v":"플랫폼 세금계산서 16건"},{"amt":"5~8월 기록만 있음","kind":"월 구독","next":"ceo@mellin.kr·vd@mellin.kr 로그인 또는 카드 명세서","st":"메일에서 못 찾음","v":"Slack·Figma·Google Workspace·CapCut·Midjourney·Notion"},{"amt":"월세 1,100,000 · 사대보험료 2,100,000 · 식대 800,000 (5~8월)","kind":"고정비","next":"9~11월 실제 지출액 확인","st":"증빙 확인 필요","v":"월세·사대보험료·식대"},{"amt":"10/14 490,820원","kind":"일회성 구매","next":"10월 물류 구역에 넣을지 결정","st":"월 예산에 없음","v":"한길패키지 (택배봉투)"}],"november":[{"amt":2623867,"date":"11/27","g":"마케팅팀","v":"META","what":"메타 광고(멜린)","who":"조윤"},{"amt":1574275,"date":"11/16","g":"기타","v":"이지로지스","what":"물류 대행비","who":"조윤"},{"amt":556020,"date":"11/29","g":"마케팅팀","v":"META","what":"디어웨더 광고","who":"조윤"},{"amt":294400,"date":"11/23","g":"사입","v":"김혜미(헤이케이)","what":"사입 (12장 여분)","who":"임제성"},{"amt":287380,"date":"11/19","g":"디자인팀","v":"힉스필드","what":"AI (6000크레딧)","who":"나유진"},{"amt":270600,"date":"11/3","g":"사입","v":"신미혜(언세인)","what":"사입","who":"임제성"},{"amt":169000,"date":"11/17","g":"사입","v":"박무황(루테)","what":"사입","who":"임제성"},{"amt":166100,"date":"11/3","g":"사입","v":"임선미(이너프)","what":"사입","who":"임제성"},{"amt":157914,"date":"11/5","g":"디자인팀","v":"힉스필드","what":"AI (2000크레딧)","who":"나유진"},{"amt":138000,"date":"11/3","g":"사입","v":"김동윤(포스트미디엄)","what":"사입","who":"임제성"},{"amt":125000,"date":"11/21","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":124300,"date":"11/3","g":"사입","v":"주식회사디바샵","what":"사입","who":"임제성"},{"amt":100000,"date":"11/20","g":"마케팅팀","v":"무신사","what":"무신사 상품광고 비즈머니","who":"조윤"},{"amt":100000,"date":"11/11","g":"디자인팀","v":"구글 AI 스튜디오","what":"AI (나노 바나나)","who":"나유진"},{"amt":100000,"date":"11/26","g":"디자인팀","v":"구글 AI 스튜디오","what":"AI (나노 바나나)","who":"나유진"},{"amt":100800,"date":"11/16","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":100100,"date":"11/3","g":"사입","v":"주식회사선데이컴퍼니","what":"사입","who":"임제성"},{"amt":92400,"date":"11/17","g":"사입","v":"정별(FLAT-WHITE)","what":"사입","who":"임제성"},{"amt":92400,"date":"12/1","g":"사입","v":"박윤주(보네르)","what":"사입","who":"임제성"},{"amt":90200,"date":"11/3","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":89100,"date":"11/17","g":"사입","v":"김동욱(WAYBETTER)","what":"사입","who":"임제성"},{"amt":82500,"date":"11/17","g":"사입","v":"(주)인디고진","what":"사입","who":"임제성"},{"amt":82500,"date":"11/17","g":"사입","v":"안형준(에이위크)","what":"사입","who":"임제성"},{"amt":77000,"date":"11/3","g":"사입","v":"(주)더로우","what":"사입","who":"임제성"},{"amt":76600,"date":"11/17","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":76600,"date":"11/23","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":75000,"date":"11/3","g":"사입","v":"심건우(제이라떼)","what":"사입","who":"임제성"},{"amt":75900,"date":"11/3","g":"사입","v":"박선호(에이버)","what":"사입","who":"임제성"},{"amt":74800,"date":"12/1","g":"사입","v":"(주)루시나","what":"사입","who":"임제성"},{"amt":70400,"date":"11/3","g":"사입","v":"박종은(위크플랜)","what":"사입","who":"임제성"},{"amt":56500,"date":"12/1","g":"기타","v":"피자","what":"식대","who":"조윤"},{"amt":58000,"date":"11/4","g":"디자인팀","v":"구글 AI 스튜디오","what":"AI (나노 바나나)","who":"나유진"},{"amt":55000,"date":"12/1","g":"사입","v":"지혜진(브링)","what":"사입","who":"임제성"},{"amt":52400,"date":"11/17","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":52400,"date":"11/27","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":50000,"date":"11/9","g":"디자인팀","v":"구글 AI 스튜디오","what":"AI (나노 바나나)","who":"나유진"},{"amt":49500,"date":"11/17","g":"사입","v":"(주)봉블리","what":"사입","who":"임제성"},{"amt":49500,"date":"11/17","g":"사입","v":"송석원(엘리와인드)","what":"사입","who":"임제성"},{"amt":46900,"date":"11/13","g":"사입","v":"김산하(벨비)","what":"사입","who":"임제성"},{"amt":44000,"date":"11/10","g":"사입","v":"김재휘(제이인JEIIN)","what":"사입","who":"임제성"},{"amt":44000,"date":"11/9","g":"사입","v":"김재휘(제이인JEIIN)","what":"사입","who":"임제성"},{"amt":44000,"date":"11/3","g":"사입","v":"장혜선(디비비)","what":"사입","who":"임제성"},{"amt":61600,"date":"12/1","g":"사입","v":"(주)투유어패럴","what":"사입","who":"임제성"},{"amt":178200,"date":"12/1","g":"사입","v":"조은비(엣디스모먼트)","what":"사입","who":"임제성"},{"amt":33000,"date":"12/1","g":"사입","v":"양혜정(달팡)","what":"사입","who":"임제성"},{"amt":33000,"date":"11/9","g":"사입","v":"김산하(벨비)","what":"사입","who":"임제성"},{"amt":28600,"date":"11/11","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":28200,"date":"11/21","g":"사입","v":"김혜미(헤이케이)","what":"사입","who":"임제성"},{"amt":23800,"date":"11/11","g":"사입","v":"김재휘(제이인JEIIN)","what":"사입","who":"임제성"},{"amt":23800,"date":"11/23","g":"사입","v":"김재휘(제이인JEIIN)","what":"사입","who":"임제성"},{"amt":18700,"date":"11/2","g":"사입","v":"김산하(벨비)","what":"사입","who":"임제성"},{"amt":18700,"date":"11/4","g":"사입","v":"김산하(벨비)","what":"사입","who":"임제성"},{"amt":18700,"date":"11/9","g":"사입","v":"정종인(빨주노초)","what":"사입","who":"임제성"},{"amt":18300,"date":"11/16","g":"사입","v":"정종인(빨주노초)","what":"사입","who":"임제성"},{"amt":18300,"date":"11/17","g":"사입","v":"정종인(빨주노초)","what":"사입","who":"임제성"},{"amt":18300,"date":"11/21","g":"사입","v":"정종인(빨주노초)","what":"사입","who":"임제성"},{"amt":18300,"date":"11/15","g":"사입","v":"김산하(벨비)","what":"사입","who":"임제성"},{"amt":21300,"date":"11/6","g":"기타","v":"롯데백화점","what":"간식","who":"조윤"},{"amt":19200,"date":"11/13","g":"기타","v":"쿠팡이츠(이삭토스트)","what":"식대","who":"조윤"},{"amt":10000,"date":"11/11","g":"기타","v":"아트박스","what":"게임","who":"조윤"},{"amt":9990,"date":"11/30","g":"기타","v":"네이버","what":"물","who":"조윤"},{"amt":8990,"date":"11/6","g":"기타","v":"네이버","what":"물","who":"조윤"},{"amt":6000,"date":"11/24","g":"기타","v":"다이소","what":"가글","who":"임제성"},{"amt":3000,"date":"11/11","g":"기타","v":"다이소","what":"게임","who":"조윤"},{"amt":30000,"date":"11/13","g":"기타","v":"김태숙(워크샵)","what":"워크샵 비용","who":"조윤"}],"november_note":"월 예산 시트 11월 탭 66줄 · 합계 9,369,936원 (사입 47 · 마케팅 3 · 디자인 6 · 기타 10). 위 목록은 큰 금액과 팀 지출 전체를 옮긴 것이고, 전체 줄은 원본 대시보드에서 볼 수 있어요. 12/1 날짜로 적힌 사입 6건·식대 1건은 시트 그대로 11월에 넣었습니다.","recurring":[{"v":"META","vals":["-","-","-","-","1,271,536","3,572,790","3,179,887"]},{"v":"이지로지스","vals":["-","-","534,310","1,003,055","1,392,480","1,466,360","1,574,275"]},{"v":"힉스필드","vals":["0","255,155","318,137","518,909","571,189","445,294","445,294"]},{"v":"네이버","vals":["-","-","-","-","178,358","105,490","18,980"]},{"v":"지그재그","vals":["-","-","70,000","252,100","-","210,000","-"]},{"v":"다이소","vals":["-","1,000","16,000","-","17,000","28,200","9,000"]},{"v":"카카오","vals":["-","15,500","4,800","29,600","17,200","11,400","-"]},{"v":"카페24","vals":["-","920,600","-","-","49,000","40,000","-"]},{"v":"월세 (9월 이후 기록 없음)","vals":["1,100,000","1,100,000","1,100,000","1,100,000","-","-","-"]},{"v":"사대보험료 (9월 이후 기록 없음)","vals":["2,100,000","2,100,000","2,100,000","2,100,000","-","-","-"]},{"v":"식대 (9월 이후 기록 없음)","vals":["800,000","800,000","800,000","800,000","-","-","-"]},{"v":"클로드 (9월 이후 기록 없음)","vals":["53,716","141,624","147,721","134,292","-","-","-"]},{"v":"slack (9월 이후 기록 없음)","vals":["54,711","51,702","51,702","51,702","-","-","-"]},{"v":"Figma (9월 이후 기록 없음)","vals":["26,858","26,858","26,858","26,858","-","-","-"]},{"v":"CapCut (9월 이후 기록 없음)","vals":["19,800","19,800","19,800","19,800","-","-","-"]},{"v":"Midjourney (9월 이후 기록 없음)","vals":["40,288","13,429","13,429","13,579","-","-","-"]},{"v":"Google (9월 이후 기록 없음)","vals":["67,012","60,915","81,878","0","-","-","-"]}],"recurring_months":["5월","6월","7월","8월","9월","10월","11월"]},"ads":{"banner":"돈을 어디에 얼마 썼고, 그 돈이 매출로 돌아왔는지(ROAS) 보는 곳이에요. 멜린과 디어웨더는 합치지 않고 따로 봅니다.","dearweather":{"active":[{"buy":1,"conv":"97,500","n":"dw_1201_skirt01","roas":"223%","today":"4,958","w7":"43,809"},{"buy":0,"conv":"0","n":"dw_1201_capvtop01","roas":"0%","today":"590","w7":"7,920"},{"buy":0,"conv":"0","n":"dw_1201_deepvknit01","roas":"0%","today":"370","w7":"4,649"},{"buy":0,"conv":"0","n":"dw_1201_halfcardigan01","roas":"0%","today":"24","w7":"1,402"}],"channels":[{"ad":"지그재그","adspend":"0","buy":"0","conv":"0","net":"330,297","note":"이 기간 광고 없음","o":11,"p":"지그재그"},{"ad":"에이블리","adspend":"0","buy":"0","conv":"0","net":"136,730","note":"이 기간 광고 없음","o":4,"p":"에이블리"},{"ad":"메타","adspend":"76,565","buy":"1","conv":"97,500","net":"97,500","note":"광고로 매출 발생","o":1,"p":"공홈"}],"daily":[{"ad":22952,"buy":0,"cart":0,"clk":32,"conv":0,"cpa":null,"cpc":717,"cpm":24135,"ctr":"3.36%","d":"12/1","imp":951,"roas":0,"w":"화"},{"ad":20322,"buy":0,"cart":0,"clk":34,"conv":0,"cpa":null,"cpc":598,"cpm":21257,"ctr":"3.56%","d":"12/2","imp":956,"roas":0,"w":"수"},{"ad":11742,"buy":0,"cart":0,"clk":16,"conv":0,"cpa":null,"cpc":734,"cpm":23344,"ctr":"3.18%","d":"12/3","imp":503,"roas":0,"w":"목"},{"ad":5619,"buy":0,"cart":0,"clk":9,"conv":0,"cpa":null,"cpc":624,"cpm":19855,"ctr":"3.18%","d":"12/4","imp":283,"roas":0,"w":"금"},{"ad":5404,"buy":0,"cart":0,"clk":6,"conv":0,"cpa":null,"cpc":901,"cpm":18134,"ctr":"2.01%","d":"12/5","imp":298,"roas":0,"w":"토"},{"ad":4584,"buy":0,"cart":1,"clk":9,"conv":0,"cpa":null,"cpc":509,"cpm":19844,"ctr":"3.90%","d":"12/6","imp":231,"roas":0,"w":"일"},{"ad":5942,"buy":1,"cart":3,"clk":8,"conv":97500,"cpa":5942,"cpc":743,"cpm":30788,"ctr":"4.15%","d":"12/7","imp":193,"roas":1641,"w":"월"}],"kpi":[{"k":"광고비","s":"노출 3,415 · 클릭 114 · 직전 ▼5.0%","tip":"광고비","v":"76,565원"},{"k":"ROAS","s":"구매전환값 97,500원 · 직전 66%","tip":"ROAS","v":"127%"},{"k":"광고 구매","s":"구매당 76,565원 · 직전 80,626원","tip":"광고구매","v":"1건"},{"k":"장바구니","s":"장바구니당 19,141원 · 직전 ▲300%","tip":"장바구니","v":"4건"},{"k":"클릭률(CTR)","s":"클릭 ÷ 노출 · 직전 ▼29.9%","tip":"클릭률","v":"3.34%"},{"k":"CPM","s":"노출 1,000회당 · 직전 ▼0.8%","tip":"CPM","v":"22,420원"},{"k":"CPC","s":"클릭당 · 직전 ▲41.6%","tip":"CPC","v":"672원"},{"k":"클릭 뒤 구매율","s":"구매 ÷ 클릭 · 직전 ▲49.1%","tip":"클릭뒤구매","v":"0.88%"}],"name":"디어웨더","other":[{"m":"구매 0건","n":"지그재그 광고","s":"최근 7일 광고비 0원(중단 또는 대기)"},{"m":"구매 0건","n":"에이블리 광고","s":"최근 7일 광고비 0원(중단 또는 대기)"}],"platform_tbl":[{"ad":"76,565","buy":1,"cart":4,"clk":114,"conv":"97,500","cpa":"76,565","imp":3415,"p":"메타","roas":"127%"},{"ad":"0","buy":0,"cart":null,"clk":0,"conv":"0","cpa":"-","imp":0,"p":"지그재그","roas":"-"},{"ad":"0","buy":0,"cart":null,"clk":0,"conv":"0","cpa":"-","imp":0,"p":"에이블리","roas":"-"}],"stopped":{"count":0,"note":"중단된 소재 없음"},"top3":[{"ad":"43,809","buy":1,"cart":4,"ctr":"4.15%","n":"dw_1201_skirt01","r":1,"roas":"223%"},{"ad":"7,920","buy":0,"cart":0,"ctr":"1.13%","n":"dw_1201_capvtop01","r":2,"roas":"0%"},{"ad":"6,622","buy":0,"cart":0,"ctr":"5.30%","n":"dw_1127_txt_charlace02","r":3,"roas":"0%"}],"total":{"ad":76565,"buy":1,"cart":4,"clk":114,"conv":97500,"cpa":76565,"cpc":672,"cpm":22420,"ctr":"3.34%","d":"합계","imp":3415,"roas":127}},"mellin":{"active":[{"buy":3,"conv":"174,720","n":"CLOUD-02 인플루언서 말풍선 (CLOUD GRAY)","roas":"119%","today":"17,504","w7":"146,852"},{"buy":2,"conv":"181,120","n":"HG36-S95 CLOUD GRAY 줄무늬카드","roas":"453%","today":"9,750","w7":"39,955"}],"channels":[{"ad":"메타","adspend":"428,980","buy":"6건","conv":"414,080","net":"484,480","note":"광고로 매출 발생","o":8,"p":"공홈"},{"ad":"-","adspend":"-","buy":"-","conv":"-","net":"184,320","note":"광고 자료 미연결","o":3,"p":"29cm"},{"ad":"-","adspend":"-","buy":"-","conv":"-","net":"70,920","note":"광고 자료 미연결","o":2,"p":"W컨셉"},{"ad":"무신사 상품광고","adspend":"0","buy":"0건","conv":"0","net":"74,910","note":"이 기간 광고 없음","o":2,"p":"무신사"},{"ad":"-","adspend":"-","buy":"-","conv":"-","net":"0","note":"광고 자료 미연결","o":0,"p":"지그재그"}],"daily":[{"ad":68963,"buy":2,"cart":2,"clk":97,"conv":116480,"cpa":34482,"cpc":711,"cpm":28356,"ctr":"3.99%","d":"12/1","imp":2432,"roas":169,"w":"화"},{"ad":50294,"buy":2,"cart":5,"clk":95,"conv":116480,"cpa":25147,"cpc":529,"cpm":24923,"ctr":"4.71%","d":"12/2","imp":2018,"roas":232,"w":"수"},{"ad":57279,"buy":0,"cart":0,"clk":76,"conv":0,"cpa":null,"cpc":754,"cpm":22524,"ctr":"2.99%","d":"12/3","imp":2543,"roas":0,"w":"목"},{"ad":99816,"buy":1,"cart":4,"clk":181,"conv":58240,"cpa":99816,"cpc":551,"cpm":25017,"ctr":"4.54%","d":"12/4","imp":3990,"roas":58,"w":"금"},{"ad":56630,"buy":0,"cart":0,"clk":93,"conv":0,"cpa":null,"cpc":609,"cpm":22446,"ctr":"3.69%","d":"12/5","imp":2523,"roas":0,"w":"토"},{"ad":68744,"buy":0,"cart":3,"clk":136,"conv":0,"cpa":null,"cpc":505,"cpm":23209,"ctr":"4.59%","d":"12/6","imp":2962,"roas":0,"w":"일"},{"ad":27254,"buy":1,"cart":4,"clk":46,"conv":122880,"cpa":27254,"cpc":592,"cpm":21699,"ctr":"3.66%","d":"12/7","imp":1256,"roas":451,"w":"월"}],"kpi":[{"k":"광고비","s":"노출 17,724 · 클릭 724 · 직전 ▼10.5%","tip":"광고비","v":"428,980원"},{"k":"ROAS","s":"구매전환값 414,080원 · 직전 102%","tip":"ROAS","v":"97%"},{"k":"광고 구매","s":"구매당 71,497원 · 직전 68,453원","tip":"광고구매","v":"6건"},{"k":"구매당 비용","s":"광고비 ÷ 광고 구매 · 직전 ▲4.4%","tip":"구매당비용","v":"71,497원"},{"k":"장바구니","s":"장바구니당 23,832원 · 직전 ▼33.3%","tip":"장바구니","v":"18건"},{"k":"클릭률(CTR)","s":"클릭 ÷ 노출 · 직전 ▼10.5%","tip":"클릭률","v":"4.08%"},{"k":"CPM","s":"노출 1,000회당 · 직전 ▼3.9%","tip":"CPM","v":"24,203원"},{"k":"CPC","s":"클릭당 · 직전 ▲7.3%","tip":"CPC","v":"593원"},{"k":"클릭 뒤 구매율","s":"구매 ÷ 클릭 · 직전 ▲2.8%","tip":"클릭뒤구매","v":"0.83%"},{"k":"집행 일수","s":"광고비를 쓴 날","tip":"집행일수","v":"7일"}],"name":"멜린","other":[{"m":"구매 집계 없음","n":"네이버 파워링크 · [07.08]멜린 파워링크 광고","s":"누적 광고비 34,080원 · 클릭 150 (네이버 자료 11/20까지)"}],"stopped":{"count":14,"note":"12/7 광고비 0원(중단) · VESTA-02 인플루언서 말풍선 85,420원, HG36-I09 말풍선 주방 20,315원 등"},"top3":[{"ad":"146,852","buy":3,"cart":9,"ctr":"3.62%","n":"CLOUD-02 인플루언서 말풍선 (CLOUD GRAY)","r":1,"roas":"119%"},{"ad":"39,955","buy":2,"cart":4,"ctr":"4.46%","n":"HG36-S95 CLOUD GRAY 줄무늬카드","r":2,"roas":"453%"},{"ad":"14,201","buy":1,"cart":1,"ctr":"5.87%","n":"HG36-06 CLOUD ROSE RED","r":3,"roas":"410%"}],"total":{"ad":428980,"buy":6,"cart":18,"clk":724,"conv":414080,"cpa":71497,"cpc":593,"cpm":24203,"ctr":"4.08%","d":"합계","imp":17724,"roas":97}},"period_label":"12/1(화)~12/7(월) · 직전 비교는 11/24~11/30","sns":{"dm":{"applied":"98명","rate":"3%","rows":[{"d":"구글폼 63 + DM 신청 8","k":"협찬 (1만~10만 문구)","n":71,"p":"10%","sent":713},{"d":"구글폼 18 + DM 신청·출고 6","k":"10만+ 협찬","n":24,"p":"7.3%","sent":327},{"d":"구글폼 1","k":"50만+ 협찬","n":1,"p":"6.7%","sent":15},{"d":"DM 가입 2","k":"인스타 이벤트 (mellin.zip)","n":2,"p":"0.1%","sent":2258}],"sent":"3,313명"},"followers":{"days":17,"now":548,"prev":0,"rows":[["12/7",548,"0"],["12/6",548,"-2"],["12/5",550,"+1"],["12/4",549,"0"],["12/3",549,"-1"],["12/2",550,"+2"],["12/1",548,"+1"],["11/30",547,"-2"]],"since":"11/19","week":1},"gift_stock":{"closed":"29 / 31 옵션 마감","left":3,"yesterday":0},"shipping":{"out":85,"review":35,"uploaded":42,"uploaded_pct":"49.4%","waiting":43,"waiting_total":43}}},"as_of":"2026-12-08 (화) 05:00 · 12/7(월) 마감 기준","checks":["매출·반품 대조 오류 0건 — 멜린 공홈 122,880원, 디어웨더 공홈 97,500원·지그재그 87,570원 일치","멜린 재고: 421개 옵션 전수 대조, 12/6 대비 9개 옵션이 각 1개씩 감소 반영 (12/7 16:05 파일 기준)","디어웨더 지그재그 「홀리 데이 페스타」 오늘(12/8) 20:59 마감","주의: 멜린 퍼포먼스 시트가 207행이라 대시보드 수식 범위(200행)를 넘는지 확인 필요","운영·CS 영역 원본 확인 시각은 11/28 10:06 — 처리 전 판매처 화면 재확인 필요","회계 정산·마진: 멜린 12/1 마감, 디어웨더 11/29 마감 값"],"customer":{"banner":"우리 사이트에 몇 명이 들어와서 어디서 이탈하는지(퍼널)와, 회원이 얼마나 늘었는지 보는 곳이에요. 사이트 분석은 GA4 기준이라 매출 탭과 기준일이 다릅니다.","signup":{"daily":[{"d":"12/1","dw":0,"m":3,"sum":3,"total":598,"w":"화"},{"d":"12/2","dw":0,"m":2,"sum":2,"total":600,"w":"수"},{"d":"12/3","dw":1,"m":3,"sum":4,"total":604,"w":"목"},{"d":"12/4","dw":0,"m":0,"sum":0,"total":604,"w":"금"},{"d":"12/5","dw":0,"m":0,"sum":0,"total":604,"w":"토"},{"d":"12/6","dw":0,"m":2,"sum":2,"total":606,"w":"일"},{"d":"12/7","dw":0,"m":2,"sum":2,"total":608,"w":"월"}],"kpi":[{"k":"가입 인원","s":"12/1~12/7 · 하루 평균 1.9명","tip":"가입인원","v":"13명"},{"k":"전월 같은 기간 대비","s":"전월 같은 기간 43명","tip":"전월대비","v":"▼ 69.8%"},{"k":"누적 회원","s":"6/1~12/7 가입자 합계","tip":"누적회원","v":"608명"},{"k":"브랜드별","s":"누적 기준","tip":"브랜드별","v":"멜린 600 · 디어웨더 8"}],"monthly":[{"avg":1.6,"c":49,"m":"6월"},{"avg":2.6,"c":80,"m":"7월"},{"avg":1.8,"c":57,"m":"8월"},{"avg":4.3,"c":130,"m":"9월"},{"avg":4.7,"c":145,"m":"10월"},{"avg":4.5,"c":134,"m":"11월"},{"avg":1.9,"c":13,"m":"12월(12/7까지)"}],"note":"카페24 회원 목록 가입일 기준(멜린+디어웨더, 12/8 00:07 확인). 탈퇴 회원은 목록에서 빠져 이후 과거 숫자가 조금 줄 수 있어요."},"site":{"dearweather":{"data_from":"11/11~12/1","funnel":[{"drop":null,"n":"87","p":"100.0%","rate":null,"s":"방문자"},{"drop":"37명","n":"50","p":"57.5%","rate":"42.5%","s":"상품을 본 방문자"},{"drop":"50명","n":"0","p":"0.0%","rate":"100.0%","s":"장바구니에 담음","worst":true},{"drop":"49명","n":"1","p":"1.1%","rate":"98.0%","s":"결제 시작"},{"drop":"1건","n":"0건","p":"0.0%","rate":"100.0%","s":"주문 (공홈 카페24)"}],"kpi":[{"k":"전체 고객수 (누적 회원)","s":"6/1 이후 가입 합계 · 12/1 +0명","v":"8"},{"k":"DAU (하루 방문자)","s":"전일 대비 ▲13","v":"87"},{"k":"신규","s":"전일 대비 ▲12","v":"63"},{"k":"재방문","s":"전일 대비 ▲1","v":"24"},{"k":"매출액 (공홈 주문)","s":"전일 대비 ―","v":"0원"}],"name":"디어웨더","prev_session":98,"session":100,"worst":"상품을 본 방문자 → 장바구니 (100% 이탈)"},"mellin":{"data_from":"9/19~12/1","funnel":[{"drop":null,"n":"149","p":"100.0%","rate":null,"s":"방문자"},{"drop":"91명","n":"58","p":"38.9%","rate":"61.1%","s":"상품을 본 방문자"},{"drop":"57명","n":"1","p":"0.7%","rate":"98.3%","s":"장바구니에 담음","worst":true},{"drop":"53명","n":"5","p":"3.4%","rate":"91.4%","s":"결제 시작"},{"drop":"2건","n":"3건","p":"2.0%","rate":"40.0%","s":"주문 (공홈 카페24)"}],"kpi":[{"k":"전체 고객수 (누적 회원)","s":"6/1 이후 가입 합계 · 12/1 +3명","v":"598"},{"k":"DAU (하루 방문자)","s":"전일 대비 ▼36","v":"149"},{"k":"신규","s":"전일 대비 ▼21","v":"111"},{"k":"재방문","s":"전일 대비 ▼15","v":"38"},{"k":"매출액 (공홈 주문)","s":"전일 대비 ▼50,210원 · 모바일 100%","v":"155,680원"}],"name":"멜린","prev_session":215,"session":161,"worst":"상품을 본 방문자 → 장바구니 (98.3% 이탈)"}},"site_date":"자료 기준일 12/1(화) · GA4(최근 이틀은 처리 중일 수 있음) · 매출은 카페24 공홈 주문"},"daily_roas":{"last_month":{"dw":[0,0,0,0,0,0,0,0,0,0,0,0,0,162,0,0,0,69,0,253,0,172,114,0,0,0,0,0,270,0],"mellin":[90,61,71,0,242,532,265,821,395,521,630,207,388,526,299,320,529,693,210,70,0,106,83,92,0,93,320,0,0,141]},"month":{"dw":[0,0,0,0,0,0,1641],"mellin":[169,232,0,58,0,0,451]}},"dashboard_url":"https://raspy-lake-011b.ceo-f0f.workers.dev/","ops":{"banner":"오늘 꼭 처리해야 할 것(배송 지연·마감·답변)과 고객 문의가 어느 상품에 몰리는지 보는 곳이에요.","dearweather":{"cs":[{"ans":"답변함","at":"11/27 15:09","ch":"지그재그 주문문의","due":"11/30 23:59","issue":"배송 일정 문의","item":"플라워 히든밴딩 H라인 롱 스커트"},{"ans":"답변함","at":"11/26 00:44","ch":"지그재그 주문문의","due":"11/27 23:59","issue":"배송 일정 문의","item":"플라워 히든밴딩 H라인 롱 스커트"},{"ans":"답변함","at":"11/25 18:57","ch":"지그재그 주문문의","due":"11/26 23:59","issue":"배송 일정 문의","item":"플라워 히든밴딩 H라인 롱 스커트"},{"ans":"답변함","at":"11/24 18:31","ch":"지그재그 주문문의","due":"11/25 23:59","issue":"반품 수거 문의","item":"-"},{"ans":"답변함","at":"11/23 09:04","ch":"에이블리 문의","due":"11/24 23:59","issue":"12/3 착용 가능 여부","item":"플라워 히든밴딩 H라인 롱 스커트"},{"ans":"답변함","at":"11/22 16:35","ch":"지그재그 상품 문의","due":"11/23 23:59","issue":"12/10 전 수령 문의","item":"플라워 히든밴딩 H라인 롱 스커트"},{"ans":"답변 불필요","at":"11/22 15:16","ch":"에이블리 문의","due":"-","issue":"사이즈 문의 · L·XL","item":"플라워 히든밴딩 H라인 롱 스커트"}],"delay_total":13,"delays":[{"due":"화면 지연 표시","item":"플라워 히든밴딩 H라인 롱 스커트 퍼플","mall":"에이블리","memo":"대기 4일 · 에이블리 화면 지연 표시","no":"1795404365788","paid":"11/23 12:26","st":"배송 지연"},{"due":"화면 지연 표시","item":"플라워 히든밴딩 H라인 롱 스커트 차콜","mall":"에이블리","memo":"대기 5일 · 에이블리 화면 지연 표시","no":"1795353316604","paid":"11/22 22:15","st":"배송 지연"},{"due":"12/02 23:59","item":"플라워 히든밴딩 H라인 롱 스커트 차콜","mall":"지그재그","memo":"5일 5시간 지남 · 배송연기 안내 1회, 변경 예정일 12/11","no":"185532245426979199","paid":"11/23 17:35","st":"배송 지연"},{"due":"12/03 23:59","item":"플라워 히든밴딩 H라인 롱 스커트 퍼플","mall":"지그재그","memo":"4일 5시간 지남 · 변경 예정일 12/14","no":"185534943646677292","paid":"11/24 23:22","st":"배송 지연"}],"name":"디어웨더","now":[{"k":"배송 지연","s":"발송 기한 지남 · 바로 처리","tip":"배송지연","tone":"danger","v":"8건"},{"k":"오늘 마감","s":"오늘 23:59까지","tip":"오늘마감","tone":"ok","v":"0건"},{"k":"3일 안 마감","s":"임박·지연 전환 예상","tip":"오늘마감","tone":"ok","v":"0건"},{"k":"답변이 필요한 CS","s":"미답변 없음","tip":"확인된미답변","tone":"ok","v":"0건"}],"unread":"공홈 0 · 에이블리 0 · 지그재그 0 (11/19~21 확인 시점)"},"mellin":{"cs":[{"ans":"답변함","at":"11/23 13:30","ch":"채널톡","due":"11/24 23:59","issue":"주문 사이즈 확인 문의","item":"셋업 스커트","state":"기한 내"},{"ans":"답변함","at":"11/19 23:04","ch":"채널톡","due":"11/20 23:59","issue":"오배송 (상의 대신 쇼츠 2개)","item":"LACE TRIM STRIPED CAMISOLE TOP SHORTS(BLUE)","state":"기한 내"},{"ans":"답변 불필요","at":"11/19","ch":"채널톡","due":"-","issue":"감사 인사 · 챗봇 안내","item":"-","state":"-"},{"ans":"답변함","at":"11/18 16:50","ch":"채널톡","due":"11/19 23:59","issue":"재입고 문의 · M","item":"허쉬 오버레이 바지 블랙","state":"기한 내"},{"ans":"답변함","at":"11/06 16:46","ch":"29CM Q&A","due":"11/09 23:59","issue":"배송 지연 사유 불만","item":"COZY TRACK 셋업","state":"기한 내"},{"ans":"답변함","at":"10/20 11:25","ch":"29CM Q&A","due":"10/21 23:59","issue":"재입고 문의 · S·M · 합배송","item":"PLAIN SCOOP NECK 7 SLEEVE TOP 아이보리","state":"기한 지나 답변"},{"ans":"답변함","at":"10/17 16:44","ch":"29CM Q&A","due":"10/19 23:59","issue":"재입고 시기 문의 · S","item":"PLAIN SCOOP NECK 7 SLEEVE TOP 아이보리","state":"기한 지나 답변"},{"ans":"답변함","at":"10/13 09:25","ch":"29CM Q&A","due":"10/14 23:59","issue":"재입고 문의 · S","item":"PLAIN SCOOP NECK 7 SLEEVE TOP 아이보리","state":"기한 지나 답변"}],"delay_total":3,"delays":[{"due":"11/30 23:59","item":"[SET-UP] CLOUD (GRAY)","mall":"공홈","memo":"발송 기한 7일 5시간 지남 · 공홈 발송 기한 = 접수 후 1영업일","no":"20261127-0000046","paid":"11/27 20:19","st":"배송 지연"},{"due":"11/30 23:59","item":"COZY TRACK SET-UP BROWN / TOP S · BOTTOM S","mall":"29CM","memo":"발송 기한 7일 5시간 지남 · 29CM 출고기한 그대로","no":"ORD20261127-6874134","paid":"11/27 22:50","st":"배송 지연"}],"issue_top":[{"c":12,"fit":8,"n":"POWDER 셋업","r":12,"restock":0},{"c":7,"fit":0,"n":"LACE TRIM STRIPED CAMI TOP","r":7,"restock":0},{"c":6,"fit":5,"n":"BANDED MINI PANTS SKIRT","r":6,"restock":0},{"c":6,"fit":3,"n":"PLAIN SCOOP NECK 7 SLEEVE TOP","r":3,"restock":3},{"c":5,"fit":2,"n":"VESTA 셋업","r":5,"restock":0},{"c":5,"fit":1,"n":"LEOTARD HENLEY TEE","r":5,"restock":0},{"c":5,"fit":3,"n":"COZY TRACK 셋업","r":4,"restock":0},{"c":4,"fit":3,"n":"NEST VELOUR 셋업","r":4,"restock":0},{"c":3,"fit":3,"n":"HUSH OVERLAY PANTS SKIRT","r":3,"restock":0},{"c":3,"fit":1,"n":"POWDER BOOTCUT PANTS","r":3,"restock":0},{"c":3,"fit":2,"n":"SOFTY CREW TEE","r":3,"restock":0},{"c":1,"fit":0,"n":"허쉬 오버레이 바지 블랙","r":0,"restock":1}],"name":"멜린","now":[{"k":"배송 지연","s":"발송 기한 지남 · 바로 처리","tip":"배송지연","tone":"danger","v":"2건"},{"k":"오늘 마감","s":"오늘 23:59까지","tip":"오늘마감","tone":"ok","v":"0건"},{"k":"3일 안 마감","s":"임박·지연 전환 예상","tip":"오늘마감","tone":"ok","v":"0건"},{"k":"답변이 필요한 CS","s":"미답변 없음","tip":"확인된미답변","tone":"ok","v":"0건"}],"restock":[{"c":3,"ch":"29CM Q&A","last":"10/20","n":"PLAIN SCOOP NECK 7 SLEEVE TOP 아이보리"},{"c":1,"ch":"채널톡","last":"11/18","n":"허쉬 오버레이 바지 블랙"}],"return_reasons":[{"c":35,"n":"사이즈·핏"},{"c":21,"n":"단순 변심·구매 취소"},{"c":8,"n":"상품 불만족"},{"c":6,"n":"사유 미기재"},{"c":2,"n":"불량·파손"}],"unread":"공홈 0 · 채널톡 0 · 29CM 0 · W컨셉 0 · 지그재그 0 · 무신사 0 · 큐텐 0 · 바이마 0 · 이메일 0 (11/19~20 확인 시점)"},"stale":"이 영역의 원본 확인 시각은 11/28 10:06이에요(배송·CS 화면 마지막 읽음). 12/7 기준으로 갱신되지 않았으니 처리 전에 판매처 화면에서 다시 확인하세요."},"periods":{"last_month":{"ad_conv":6534460,"ad_spend":3222842,"brands":[{"ad_spend":2327573,"cancels":11,"gross":9208024,"id":"mellin","name":"멜린","net":7172947,"orders":128,"return_amt":2035077,"returns":27,"roas":253},{"ad_spend":895269,"cancels":25,"gross":1456602,"id":"dearweather","name":"디어웨더","net":1378941,"orders":45,"return_amt":77661,"returns":3,"roas":71}],"cancel_amt":1533707,"cancel_rate":17.2,"cancels":36,"compare":[{"cur":"8,551,888원","k":"실매출","pct":"▲ 29.9%","prev":"6,585,609원","up":true},{"cur":"173건","k":"주문","pct":"▲ 78.4%","prev":"97건","up":true},{"cur":"49,433원","k":"주문당 실매출","pct":"▼ 27.2%","prev":"67,893원","up":false},{"cur":"2,112,738원","k":"반품 금액","pct":"▲ 204.4%","prev":"694,139원","up":false},{"cur":"30건","k":"반품","pct":"▲ 233.3%","prev":"9건","up":false},{"cur":"36건","k":"취소","pct":"▲ 157.1%","prev":"14건","up":false},{"cur":"3,222,842원","k":"광고비","pct":"▼ 20.6%","prev":"4,056,825원","up":true}],"daily":[{"ad":123923,"ad_conv":112100,"cancel_amt":0,"cancels":0,"d":"11/1","gross":253549,"net":253549,"orders":5,"purchases":2,"return_amt":0,"returns":0,"signups":5,"w":"일"},{"ad":91125,"ad_conv":44900,"cancel_amt":0,"cancels":0,"d":"11/2","gross":393437,"net":284717,"orders":5,"purchases":1,"return_amt":108720,"returns":1,"signups":2,"w":"월"},{"ad":186358,"ad_conv":93500,"cancel_amt":0,"cancels":1,"d":"11/3","gross":126180,"net":126180,"orders":2,"purchases":1,"return_amt":0,"returns":0,"signups":2,"w":"화"},{"ad":145675,"ad_conv":0,"cancel_amt":109861,"cancels":1,"d":"11/4","gross":194639,"net":0,"orders":1,"purchases":0,"return_amt":194639,"returns":1,"signups":9,"w":"수"},{"ad":127080,"ad_conv":205600,"cancel_amt":135020,"cancels":2,"d":"11/5","gross":266600,"net":216600,"orders":4,"purchases":3,"return_amt":50000,"returns":1,"signups":7,"w":"목"},{"ad":125199,"ad_conv":498850,"cancel_amt":0,"cancels":0,"d":"11/6","gross":510100,"net":458700,"orders":8,"purchases":8,"return_amt":51400,"returns":1,"signups":11,"w":"금"},{"ad":112156,"ad_conv":209900,"cancel_amt":0,"cancels":0,"d":"11/7","gross":232330,"net":232330,"orders":5,"purchases":4,"return_amt":0,"returns":0,"signups":7,"w":"토"},{"ad":100753,"ad_conv":613600,"cancel_amt":0,"cancels":0,"d":"11/8","gross":643311,"net":536511,"orders":10,"purchases":9,"return_amt":106800,"returns":2,"signups":5,"w":"일"},{"ad":98199,"ad_conv":350150,"cancel_amt":0,"cancels":0,"d":"11/9","gross":399370,"net":399370,"orders":6,"purchases":7,"return_amt":0,"returns":0,"signups":4,"w":"월"},{"ad":62964,"ad_conv":320900,"cancel_amt":0,"cancels":0,"d":"11/10","gross":813814,"net":355714,"orders":10,"purchases":4,"return_amt":458100,"returns":5,"signups":3,"w":"화"},{"ad":48065,"ad_conv":302700,"cancel_amt":72600,"cancels":1,"d":"11/11","gross":423900,"net":270500,"orders":4,"purchases":4,"return_amt":153400,"returns":2,"signups":5,"w":"수"},{"ad":117575,"ad_conv":153600,"cancel_amt":70200,"cancels":2,"d":"11/12","gross":314680,"net":264680,"orders":4,"purchases":2,"return_amt":50000,"returns":1,"signups":4,"w":"목"},{"ad":99675,"ad_conv":335200,"cancel_amt":0,"cancels":0,"d":"11/13","gross":465300,"net":465300,"orders":6,"purchases":5,"return_amt":0,"returns":0,"signups":8,"w":"금"},{"ad":118581,"ad_conv":483100,"cancel_amt":241561,"cancels":4,"d":"11/14","gross":469900,"net":383100,"orders":8,"purchases":7,"return_amt":86800,"returns":1,"signups":9,"w":"토"},{"ad":167778,"ad_conv":349800,"cancel_amt":40170,"cancels":1,"d":"11/15","gross":443364,"net":443364,"orders":8,"purchases":5,"return_amt":0,"returns":0,"signups":6,"w":"일"},{"ad":105357,"ad_conv":260200,"cancel_amt":117450,"cancels":4,"d":"11/16","gross":429150,"net":290180,"orders":7,"purchases":3,"return_amt":138970,"returns":3,"signups":8,"w":"월"},{"ad":108068,"ad_conv":477100,"cancel_amt":0,"cancels":0,"d":"11/17","gross":524699,"net":474699,"orders":7,"purchases":6,"return_amt":50000,"returns":1,"signups":12,"w":"화"},{"ad":202655,"ad_conv":643500,"cancel_amt":247001,"cancels":4,"d":"11/18","gross":685418,"net":521813,"orders":12,"purchases":8,"return_amt":163605,"returns":2,"signups":8,"w":"수"},{"ad":118257,"ad_conv":149300,"cancel_amt":34278,"cancels":1,"d":"11/19","gross":343359,"net":270759,"orders":6,"purchases":2,"return_amt":72600,"returns":1,"signups":3,"w":"목"},{"ad":108649,"ad_conv":146200,"cancel_amt":198865,"cancels":5,"d":"11/20","gross":366261,"net":287181,"orders":8,"purchases":2,"return_amt":79080,"returns":2,"signups":2,"w":"금"},{"ad":76637,"ad_conv":0,"cancel_amt":58601,"cancels":2,"d":"11/21","gross":60920,"net":60920,"orders":2,"purchases":0,"return_amt":0,"returns":0,"signups":1,"w":"토"},{"ad":88081,"ad_conv":121100,"cancel_amt":79270,"cancels":3,"d":"11/22","gross":194839,"net":194839,"orders":5,"purchases":3,"return_amt":0,"returns":0,"signups":0,"w":"일"},{"ad":130235,"ad_conv":119100,"cancel_amt":0,"cancels":0,"d":"11/23","gross":371716,"net":371716,"orders":9,"purchases":2,"return_amt":0,"returns":0,"signups":1,"w":"월"},{"ad":97190,"ad_conv":70400,"cancel_amt":20257,"cancels":1,"d":"11/24","gross":369285,"net":369285,"orders":8,"purchases":1,"return_amt":0,"returns":0,"signups":2,"w":"화"},{"ad":47768,"ad_conv":0,"cancel_amt":108573,"cancels":4,"d":"11/25","gross":181449,"net":148290,"orders":4,"purchases":0,"return_amt":33159,"returns":1,"signups":0,"w":"수"},{"ad":62545,"ad_conv":58240,"cancel_amt":0,"cancels":0,"d":"11/26","gross":110262,"net":93240,"orders":3,"purchases":2,"return_amt":17022,"returns":1,"signups":0,"w":"목"},{"ad":86832,"ad_conv":277740,"cancel_amt":0,"cancels":0,"d":"11/27","gross":414418,"net":332558,"orders":5,"purchases":3,"return_amt":81860,"returns":1,"signups":3,"w":"금"},{"ad":96281,"ad_conv":0,"cancel_amt":0,"cancels":0,"d":"11/28","gross":267541,"net":179698,"orders":3,"purchases":0,"return_amt":87843,"returns":1,"signups":1,"w":"토"},{"ad":92296,"ad_conv":53200,"cancel_amt":0,"cancels":0,"d":"11/29","gross":166695,"net":122435,"orders":4,"purchases":1,"return_amt":44260,"returns":1,"signups":1,"w":"일"},{"ad":76885,"ad_conv":84480,"cancel_amt":0,"cancels":0,"d":"11/30","gross":228140,"net":143660,"orders":4,"purchases":1,"return_amt":84480,"returns":1,"signups":5,"w":"월"}],"gross_sales":10664626,"label":"11/1~11/30 · 지난달 30일","mom_pct":29.9,"mom_prev":6585609,"net_sales":8551888,"note":"디어웨더는 10/23부터 자료가 있어 전월 값에 일부만 들어가요.","orders_net":143,"orders_total":173,"platforms":[{"amt":5550830,"brand":"mellin","diff":348750,"mom":"▲ 6.7%","name":"멜린·공홈","prev":5202080},{"amt":797939,"brand":"mellin","diff":-314171,"mom":"▼ 28.2%","name":"멜린·29cm","prev":1112110},{"amt":347390,"brand":"mellin","diff":347390,"mom":"신규","name":"멜린·무신사","prev":0},{"amt":349341,"brand":"mellin","diff":254378,"mom":"▲ 267.9%","name":"멜린·W컨셉","prev":94963},{"amt":654418,"brand":"dearweather","diff":654418,"mom":"신규","name":"디어웨더·에이블리","prev":0},{"amt":373423,"brand":"dearweather","diff":302423,"mom":"▲ 425.9%","name":"디어웨더·지그재그","prev":71000},{"amt":351100,"brand":"dearweather","diff":351100,"mom":"신규","name":"디어웨더·공홈","prev":0},{"amt":127447,"brand":"mellin","diff":21991,"mom":"▲ 20.9%","name":"멜린·지그재그","prev":105456}],"prev_label":"10/1~10/30","purchases":96,"return_amt":2112738,"return_rate":17.3,"returns":30,"roas_rows":[{"channel":"멜린 메타","conv":5899460,"roas":253,"spend":2327573},{"channel":"디어웨더 에이블리","conv":198400,"roas":108,"spend":183180},{"channel":"디어웨더 메타","conv":410600,"roas":71,"spend":575221},{"channel":"디어웨더 지그재그","conv":26000,"roas":19,"spend":136868}],"short":"11월","signup_pct":-4.3,"signup_prev":140,"signups":134},"month":{"ad_conv":511580,"ad_spend":505545,"brands":[{"ad_spend":428980,"cancels":1,"gross":1184920,"id":"mellin","name":"멜린","net":880280,"orders":19,"return_amt":304640,"returns":3,"roas":97},{"ad_spend":76565,"cancels":4,"gross":564527,"id":"dearweather","name":"디어웨더","net":564527,"orders":16,"return_amt":0,"returns":0,"roas":127}],"cancel_amt":180609,"cancel_rate":12.5,"cancels":5,"compare":[{"cur":"1,444,807원","k":"실매출","pct":"▼ 8.1%","prev":"1,572,076원","up":false},{"cur":"35건","k":"주문","pct":"▲ 16.7%","prev":"30건","up":true},{"cur":"41,280원","k":"주문당 실매출","pct":"▼ 21.2%","prev":"52,403원","up":false},{"cur":"304,640원","k":"반품 금액","pct":"▼ 24.7%","prev":"404,759원","up":true},{"cur":"3건","k":"반품","pct":"▼ 25.0%","prev":"4건","up":true},{"cur":"5건","k":"취소","pct":"▲ 25.0%","prev":"4건","up":false},{"cur":"505,545원","k":"광고비","pct":"▼ 44.5%","prev":"911,516원","up":true}],"daily":[{"ad":91915,"ad_conv":116480,"cancel_amt":33169,"cancels":1,"d":"12/1","gross":454529,"net":313149,"orders":9,"purchases":2,"return_amt":141380,"returns":2,"signups":3,"w":"화"},{"ad":70616,"ad_conv":116480,"cancel_amt":23040,"cancels":1,"d":"12/2","gross":427997,"net":264737,"orders":7,"purchases":2,"return_amt":163260,"returns":1,"signups":2,"w":"수"},{"ad":69021,"ad_conv":0,"cancel_amt":54400,"cancels":1,"d":"12/3","gross":197283,"net":197283,"orders":6,"purchases":0,"return_amt":0,"returns":0,"signups":4,"w":"목"},{"ad":105435,"ad_conv":58240,"cancel_amt":39920,"cancels":1,"d":"12/4","gross":123220,"net":123220,"orders":3,"purchases":1,"return_amt":0,"returns":0,"signups":0,"w":"금"},{"ad":62034,"ad_conv":0,"cancel_amt":0,"cancels":0,"d":"12/5","gross":41800,"net":41800,"orders":1,"purchases":0,"return_amt":0,"returns":0,"signups":0,"w":"토"},{"ad":73328,"ad_conv":0,"cancel_amt":30080,"cancels":1,"d":"12/6","gross":196668,"net":196668,"orders":4,"purchases":0,"return_amt":0,"returns":0,"signups":2,"w":"일"},{"ad":33196,"ad_conv":220380,"cancel_amt":0,"cancels":0,"d":"12/7","gross":307950,"net":307950,"orders":5,"purchases":2,"return_amt":0,"returns":0,"signups":2,"w":"월"}],"gross_sales":1749447,"label":"12/1~12/7 · 이번 달 7일","mom_pct":-8.1,"mom_prev":1572076,"net_sales":1444807,"orders_net":32,"orders_total":35,"platforms":[{"amt":484480,"brand":"mellin","diff":-760020,"mom":"▼ 61.1%","name":"멜린·공홈","prev":1244500},{"amt":184320,"brand":"mellin","diff":76680,"mom":"▲ 71.2%","name":"멜린·29cm","prev":107640},{"amt":70920,"brand":"mellin","diff":-70529,"mom":"▼ 49.9%","name":"멜린·W컨셉","prev":141449},{"amt":140560,"brand":"mellin","diff":140560,"mom":"신규","name":"멜린·무신사","prev":0},{"amt":330297,"brand":"dearweather","diff":330297,"mom":"신규","name":"디어웨더·지그재그","prev":0},{"amt":136730,"brand":"dearweather","diff":90923,"mom":"▲ 198.5%","name":"디어웨더·에이블리","prev":45807},{"amt":97500,"brand":"dearweather","diff":97500,"mom":"신규","name":"디어웨더·공홈","prev":0},{"amt":0,"brand":"mellin","diff":-32680,"mom":"▼ 100.0%","name":"멜린·지그재그","prev":32680}],"prev_label":"11/1(일)~11/7(토)","purchases":7,"return_amt":304640,"return_rate":8.6,"returns":3,"roas_rows":[{"channel":"멜린 메타","conv":414080,"roas":97,"spend":428980},{"channel":"디어웨더 메타","conv":97500,"roas":127,"spend":76565}],"short":"12/1~7","signup_pct":-69.8,"signup_prev":43,"signups":13},"week7":{"ad_conv":511580,"ad_spend":505545,"brands":[{"ad_spend":428980,"cancels":1,"gross":1184920,"id":"mellin","name":"멜린","net":880280,"orders":19,"return_amt":304640,"returns":3,"roas":97},{"ad_spend":76565,"cancels":4,"gross":564527,"id":"dearweather","name":"디어웨더","net":564527,"orders":16,"return_amt":0,"returns":0,"roas":127}],"cancel_amt":180609,"cancel_rate":12.5,"cancels":5,"compare":[{"cur":"1,444,807원","k":"실매출","pct":"▼ 8.1%","prev":"1,572,076원","up":false},{"cur":"35건","k":"주문","pct":"▲ 16.7%","prev":"30건","up":true},{"cur":"41,280원","k":"주문당 실매출","pct":"▼ 21.2%","prev":"52,403원","up":false},{"cur":"304,640원","k":"반품 금액","pct":"▼ 24.7%","prev":"404,759원","up":true},{"cur":"3건","k":"반품","pct":"▼ 25.0%","prev":"4건","up":true},{"cur":"5건","k":"취소","pct":"▲ 25.0%","prev":"4건","up":false},{"cur":"505,545원","k":"광고비","pct":"▼ 44.5%","prev":"911,516원","up":true}],"daily":[{"ad":91915,"ad_conv":116480,"cancel_amt":33169,"cancels":1,"d":"12/1","gross":454529,"net":313149,"orders":9,"purchases":2,"return_amt":141380,"returns":2,"signups":3,"w":"화"},{"ad":70616,"ad_conv":116480,"cancel_amt":23040,"cancels":1,"d":"12/2","gross":427997,"net":264737,"orders":7,"purchases":2,"return_amt":163260,"returns":1,"signups":2,"w":"수"},{"ad":69021,"ad_conv":0,"cancel_amt":54400,"cancels":1,"d":"12/3","gross":197283,"net":197283,"orders":6,"purchases":0,"return_amt":0,"returns":0,"signups":4,"w":"목"},{"ad":105435,"ad_conv":58240,"cancel_amt":39920,"cancels":1,"d":"12/4","gross":123220,"net":123220,"orders":3,"purchases":1,"return_amt":0,"returns":0,"signups":0,"w":"금"},{"ad":62034,"ad_conv":0,"cancel_amt":0,"cancels":0,"d":"12/5","gross":41800,"net":41800,"orders":1,"purchases":0,"return_amt":0,"returns":0,"signups":0,"w":"토"},{"ad":73328,"ad_conv":0,"cancel_amt":30080,"cancels":1,"d":"12/6","gross":196668,"net":196668,"orders":4,"purchases":0,"return_amt":0,"returns":0,"signups":2,"w":"일"},{"ad":33196,"ad_conv":220380,"cancel_amt":0,"cancels":0,"d":"12/7","gross":307950,"net":307950,"orders":5,"purchases":2,"return_amt":0,"returns":0,"signups":2,"w":"월"}],"gross_sales":1749447,"label":"12/1~12/7 · 최근 7일","mom_pct":-8.1,"mom_prev":1572076,"net_sales":1444807,"orders_net":32,"orders_total":35,"platforms":[{"amt":484480,"brand":"mellin","diff":-760020,"mom":"▼ 61.1%","name":"멜린·공홈","prev":1244500},{"amt":184320,"brand":"mellin","diff":76680,"mom":"▲ 71.2%","name":"멜린·29cm","prev":107640},{"amt":70920,"brand":"mellin","diff":-70529,"mom":"▼ 49.9%","name":"멜린·W컨셉","prev":141449},{"amt":140560,"brand":"mellin","diff":140560,"mom":"신규","name":"멜린·무신사","prev":0},{"amt":330297,"brand":"dearweather","diff":330297,"mom":"신규","name":"디어웨더·지그재그","prev":0},{"amt":136730,"brand":"dearweather","diff":90923,"mom":"▲ 198.5%","name":"디어웨더·에이블리","prev":45807},{"amt":97500,"brand":"dearweather","diff":97500,"mom":"신규","name":"디어웨더·공홈","prev":0},{"amt":0,"brand":"mellin","diff":-32680,"mom":"▼ 100.0%","name":"멜린·지그재그","prev":32680}],"prev_label":"11/1(일)~11/7(토)","purchases":7,"return_amt":304640,"return_rate":8.6,"returns":3,"roas_rows":[{"channel":"멜린 메타","conv":414080,"roas":97,"spend":428980},{"channel":"디어웨더 메타","conv":97500,"roas":127,"spend":76565}],"short":"최근 7일","signup_pct":-69.8,"signup_prev":43,"signups":13},"yesterday":{"ad_conv":220380,"ad_spend":33196,"brands":[{"ad_spend":27254,"cancels":0,"gross":122880,"id":"mellin","name":"멜린","net":122880,"orders":1,"return_amt":0,"returns":0,"roas":451},{"ad_spend":5942,"cancels":0,"gross":185070,"id":"dearweather","name":"디어웨더","net":185070,"orders":4,"return_amt":0,"returns":0,"roas":1641}],"cancel_amt":0,"cancel_rate":0.0,"cancels":0,"compare":[{"cur":"307,950원","k":"실매출","pct":"▲ 32.5%","prev":"232,330원","up":true},{"cur":"5건","k":"주문","pct":"0.0%","prev":"5건","up":null},{"cur":"61,590원","k":"주문당 실매출","pct":"▲ 32.5%","prev":"46,466원","up":true},{"cur":"0원","k":"반품 금액","pct":"▼ 100.0%","prev":"158,720원","up":true},{"cur":"0건","k":"반품","pct":"▼ 100.0%","prev":"2건","up":true},{"cur":"0건","k":"취소","pct":"-","prev":"0건","up":null},{"cur":"33,196원","k":"광고비","pct":"▼ 70.4%","prev":"112,156원","up":true}],"daily":[{"ad":33196,"ad_conv":220380,"cancel_amt":0,"cancels":0,"d":"12/7","gross":307950,"net":307950,"orders":5,"purchases":2,"return_amt":0,"returns":0,"signups":2,"w":"월"}],"gross_sales":307950,"label":"12/7(월) · 어제 1일","mom_pct":32.5,"mom_prev":232330,"net_sales":307950,"orders_net":5,"orders_total":5,"platforms":[{"amt":122880,"brand":"mellin","diff":-87020,"mom":"▼ 41.5%","name":"멜린·공홈","prev":209900},{"amt":97500,"brand":"dearweather","diff":97500,"mom":"신규","name":"디어웨더·공홈","prev":0},{"amt":87570,"brand":"dearweather","diff":87570,"mom":"신규","name":"디어웨더·지그재그","prev":0},{"amt":0,"brand":"dearweather","diff":-22430,"mom":"▼ 100.0%","name":"디어웨더·에이블리","prev":22430}],"prev_label":"11/7(토)","purchases":2,"return_amt":0,"return_rate":null,"returns":0,"roas_rows":[{"channel":"멜린 메타","conv":122880,"roas":451,"spend":27254},{"channel":"디어웨더 메타","conv":97500,"roas":1641,"spend":5942}],"short":"12/7","signup_pct":-71.4,"signup_prev":7,"signups":2}},"review":{"banner":"한 달을 마감해 정리한 숫자예요. 매출·반품·광고를 한 묶음으로 보고 다음 달 계획을 세우는 곳입니다.","dearweather":{"ads":null,"compare":[{"a":"96,606원","b":"1,464,212원","d":"▲ 1415.7%","k":"실매출","up":true},{"a":"3건","b":"46건","d":"▲ 1433.3%","k":"주문","up":true},{"a":"0건","b":"1건","d":"신규","k":"반품","up":null},{"a":"0원","b":"27,480원","d":"신규","k":"반품 금액","up":null},{"a":"0.0%","b":"2.2%","d":"▲ 2.2%p","k":"반품률","up":false}],"creative_top":[],"kpi":[{"k":"실매출","s":"10월 96,606원 → ▲1415.7%","tip":"실매출","v":"1,464,212원"},{"k":"주문","s":"10월 3건 → ▲1433.3%","tip":"주문매출","v":"46건"},{"k":"반품","s":"반품률 2.2%","tip":"반품률","v":"1건 · 27,480원"},{"k":"하루 평균 실매출","s":"30일 기준","tip":"하루평균","v":"48,807원"}],"month_label":"11월 결산 · 지난달 마감 기준","monthly":[{"m":"10월","v":"10만"},{"m":"11월","v":"146만"}],"name":"디어웨더","note":"공홈 = 디어웨더 홈페이지 직접 주문만(지그재그·에이블리 연동 주문은 각 플랫폼으로 집계). 이 달 광고 소재 데이터는 아직 없어요.","platform":[{"net":722667,"o":23,"p":"에이블리","r":0,"ra":0,"rr":"0.0%","share":"49.4%"},{"net":390445,"o":16,"p":"지그재그","r":1,"ra":27480,"rr":"6.3%","share":"26.7%"},{"net":351100,"o":7,"p":"공홈","r":0,"ra":0,"rr":"0.0%","share":"24.0%"}],"reasons":[{"amt":27480,"c":1,"n":"사이즈·핏","p":"100%"}]},"mellin":{"ads":{"buy":78,"conv":"5,899,460원","cpa":"29,841원","creatives":82,"profit":"+3,571,887원","roas":"253%","spend":"2,327,573원"},"compare":[{"a":"6,636,809원","b":"7,260,790원","d":"▲ 9.4%","k":"실매출","up":true},{"a":"98건","b":"128건","d":"▲ 30.6%","k":"주문","up":true},{"a":"10건","b":"26건","d":"▲ 160.0%","k":"반품","up":false},{"a":"802,322원","b":"1,947,234원","d":"▲ 142.7%","k":"반품 금액","up":false},{"a":"2,918,636원","b":"2,327,573원","d":"▼ 20.3%","k":"광고비","up":true},{"a":"10.2%","b":"20.3%","d":"▲ 10.1%p","k":"반품률","up":false}],"creative_top":[{"ad":"274,143","buy":20,"cpa":"13,707","ctr":"5.0%","days":"11/6~11/20","n":"BF 셋업 6종 가격 슬라이드","r":1,"roas":"662%"},{"ad":"26,076","buy":1,"cpa":"26,076","ctr":"5.1%","days":"11/26~11/30","n":"HG36-02 CLOUD 2컬러","r":2,"roas":"528%"},{"ad":"212,951","buy":15,"cpa":"14,197","ctr":"5.4%","days":"11/5~11/20","n":"BF 블프 포스터 셋업 모음","r":3,"roas":"506%"},{"ad":"186,727","buy":7,"cpa":"26,675","ctr":"2.2%","days":"11/3~11/20","n":"BF 연말 코디 모음 캐러셀","r":4,"roas":"379%"},{"ad":"452,725","buy":22,"cpa":"20,578","ctr":"2.6%","days":"11/9~11/20","n":"BF 착용컷 6종 가격 슬라이드","r":5,"roas":"296%"},{"ad":"94,867","buy":3,"cpa":"31,622","ctr":"3.8%","days":"11/23~11/30","n":"VESTA-02 인플루언서 말풍선","r":6,"roas":"250%"},{"ad":"41,001","buy":2,"cpa":"20,501","ctr":"6.0%","days":"11/3~11/6","n":"BF POWDER (NAVY) 성과소재","r":7,"roas":"247%"},{"ad":"40,516","buy":1,"cpa":"40,516","ctr":"4.2%","days":"11/1~11/3","n":"[SET-UP] FOG (IVORY) 연말 자연광","r":8,"roas":"231%"},{"ad":"40,021","buy":2,"cpa":"20,011","ctr":"5.2%","days":"11/1~11/3","n":"FOG ME ROBE [3colors] 슬라이드","r":9,"roas":"224%"},{"ad":"34,218","buy":1,"cpa":"34,218","ctr":"2.6%","days":"11/1~11/3","n":"[SET-UP] SUNDAY WAFFLE (GRAY) ha_ayk 슬라이드","r":10,"roas":"196%"}],"kpi":[{"k":"실매출","s":"10월 6,636,809원 → ▲9.4%","tip":"실매출","v":"7,260,790원"},{"k":"주문","s":"10월 98건 → ▲30.6%","tip":"주문매출","v":"128건"},{"k":"반품","s":"반품률 20.3% (10월 10.2%)","tip":"반품률","v":"26건 · 1,947,234원"},{"k":"하루 평균 실매출","s":"30일 기준","tip":"하루평균","v":"242,026원"},{"k":"광고비","s":"메타 광고관리자 기준 · 실매출의 32.1%","tip":"광고비","v":"2,327,573원"}],"month_label":"11월 결산 · 지난달 마감 기준","monthly":[{"m":"6월","v":"106만"},{"m":"7월","v":"272만"},{"m":"8월","v":"295만"},{"m":"9월","v":"511만"},{"m":"10월","v":"664만"},{"m":"11월","v":"726만"}],"name":"멜린","note":"실매출 = 주문 금액에서 그 주문의 반품 금액을 뺀 값(주문일 기준) · 반품은 12/1까지 신청된 건 반영 · 반품률 = 반품 건수 ÷ 주문 건수. 매출 탭 11월(주문 173건)과 주문 수가 다른 것은 이 결산이 취소를 뺀 주문 기준이기 때문이에요.","platform":[{"net":5550830,"o":91,"p":"공홈","r":18,"ra":1306440,"rr":"19.8%","share":"76.4%"},{"net":797939,"o":13,"p":"29cm","r":3,"ra":338149,"rr":"23.1%","share":"11.0%"},{"net":437184,"o":10,"p":"W컨셉","r":3,"ra":219205,"rr":"30.0%","share":"6.0%"},{"net":347390,"o":9,"p":"무신사","r":1,"ra":44260,"rr":"11.1%","share":"4.8%"},{"net":127447,"o":5,"p":"지그재그","r":1,"ra":39180,"rr":"20.0%","share":"1.8%"}],"reasons":[{"amt":1304449,"c":16,"n":"사이즈·핏","p":"62%"},{"amt":294800,"c":5,"n":"사유 미기재","p":"19%"},{"amt":275385,"c":4,"n":"단순 변심·구매 취소","p":"15%"},{"amt":72600,"c":1,"n":"상품 불만족","p":"4%"}]}},"sales":{"banner":"주문이 얼마나 들어왔고, 어떤 채널에서 왔는지 보는 곳이에요. 반품·취소·미입금·정산(남는 돈)까지 한 탭에 모았습니다.","cancels":{"kpi":[{"k":"취소 건수","s":"주문일 기준 · 취소율 12.5%","tip":"취소건수","v":"5건"},{"k":"취소 금액","s":"미입금은 뺀 값","tip":"취소금액","v":"180,609원"},{"k":"같은 기간 주문","s":"취소를 뺀 주문 수","tip":"주문매출","v":"35건"}],"list":[{"amt":"30,080","ch":"디어웨더·지그재그","d":"12/6","why":"플랫폼 취소"},{"amt":"39,920","ch":"디어웨더·에이블리","d":"12/4","why":"플랫폼 취소"},{"amt":"54,400","ch":"멜린·공홈","d":"12/3","why":"주문 실수·옵션 변경"},{"amt":"23,040","ch":"디어웨더·에이블리","d":"12/2","why":"플랫폼 취소"},{"amt":"33,169","ch":"디어웨더·에이블리","d":"12/1","why":"플랫폼 취소"}],"platform":[{"amt":54400,"c":1,"p":"멜린·공홈","rate":"11.1%"},{"amt":30080,"c":1,"p":"디어웨더·지그재그","rate":"8.3%"},{"amt":96129,"c":3,"p":"디어웨더·에이블리","rate":"42.9%"}],"reasons_all":[{"amt":1322836,"c":41,"n":"플랫폼 취소","p":"59%"},{"amt":954600,"c":12,"n":"주문 실수·옵션 변경","p":"17%"},{"amt":668500,"c":9,"n":"단순 변심","p":"13%"},{"amt":360500,"c":5,"n":"사유 미기재","p":"7%"},{"amt":40000,"c":1,"n":"교환 처리","p":"1%"},{"amt":39000,"c":1,"n":"재고 부족(판매자 사정)","p":"1%"}],"reasons_all_total":"69건 · 3,385,436원","reasons_period":[{"amt":126209,"c":4,"n":"플랫폼 취소","p":"80%"},{"amt":54400,"c":1,"n":"주문 실수·옵션 변경","p":"20%"}]},"orders":{"kpi":[{"k":"실 주문건","s":"취소 5건 · 반품 3건 제외","tip":"실주문","v":"32건"},{"k":"주문 (반품 포함)","s":"취소 5건만 제외","tip":"주문매출","v":"35건"},{"k":"반품 (주문 중)","s":"반품률 8.6% · 304,640원","tip":"반품건수","v":"3건"},{"k":"취소","s":"취소율 12.5%","tip":"취소건수","v":"5건"},{"k":"하루 평균","s":"7일 기준","tip":"하루평균","v":"4.6건"}],"platform":[{"c":1,"n":8,"o":8,"p":"멜린·공홈","r":0,"rate":"0.0%"},{"c":0,"n":2,"o":3,"p":"멜린·29cm","r":1,"rate":"33.3%"},{"c":0,"n":0,"o":0,"p":"멜린·지그재그","r":0,"rate":"-"},{"c":0,"n":2,"o":2,"p":"멜린·W컨셉","r":0,"rate":"0.0%"},{"c":0,"n":4,"o":6,"p":"멜린·무신사","r":2,"rate":"33.3%"},{"c":0,"n":0,"o":0,"p":"멜린·큐텐","r":0,"rate":"-"},{"c":0,"n":0,"o":0,"p":"멜린·바이마","r":0,"rate":"-"},{"c":0,"n":0,"o":0,"p":"멜린·오늘의집","r":0,"rate":"-"},{"c":0,"n":1,"o":1,"p":"디어웨더·공홈","r":0,"rate":"0.0%"},{"c":1,"n":11,"o":11,"p":"디어웨더·지그재그","r":0,"rate":"0.0%"},{"c":3,"n":4,"o":4,"p":"디어웨더·에이블리","r":0,"rate":"0.0%"}],"platform_total":{"c":5,"n":32,"o":35,"p":"합계","r":3,"rate":"8.6%"}},"returns":{"kpi":[{"k":"반품 건수","s":"주문일 기준 · 반품률 8.6%","tip":"반품건수","v":"3건"},{"k":"반품 금액","s":"금액 기준 17.4%","tip":"반품금액","v":"304,640원"},{"k":"신청 건수","s":"신청일 기준 · 476,963원","tip":"반품","v":"5건"}],"list":[{"amt":"163,260","ch":"멜린·무신사","d":"12/2(수)","od":"12/2","why":"분류 전"},{"amt":"91,940","ch":"멜린·29cm","d":"12/1(화)","od":"12/1","why":"사이즈·핏 › 사이즈 안 맞음"},{"amt":"49,440","ch":"멜린·무신사","d":"12/1(화)","od":"12/1","why":"분류 전"}],"platform":[{"amt":91940,"o":3,"p":"멜린·29cm","r":1,"rate":"33.3%"},{"amt":212700,"o":6,"p":"멜린·무신사","r":2,"rate":"33.3%"},{"amt":0,"o":8,"p":"멜린·공홈","r":0,"rate":"0.0%"},{"amt":0,"o":11,"p":"디어웨더·지그재그","r":0,"rate":"0.0%"}],"reasons_all":[{"amt":3058664,"c":38,"n":"사이즈·핏","p":"46%"},{"amt":1329721,"c":21,"n":"단순 변심·구매 취소","p":"25%"},{"amt":404721,"c":11,"n":"사유 미기재","p":"13%"},{"amt":433483,"c":8,"n":"상품 불만족","p":"10%"},{"amt":256960,"c":3,"n":"분류 전","p":"4%"},{"amt":182300,"c":2,"n":"불량·파손","p":"2%"}],"reasons_all_total":"83건 · 5,665,849원 (6/1~12/7)","reasons_period":[{"amt":212700,"c":2,"n":"분류 전","p":"67%"},{"amt":91940,"c":1,"n":"사이즈·핏","p":"33%"}],"size_issues":[{"b":3,"c":5,"n":"POWDER 셋업","od":"11/11"},{"b":0,"c":3,"n":"COZY TRACK 셋업","od":"11/18"},{"b":0,"c":3,"n":"PLAIN SCOOP NECK 7 SLEEVE TOP","od":"11/16"},{"b":3,"c":2,"n":"BANDED MINI PANTS SKIRT","od":"11/14"},{"b":1,"c":2,"n":"HUSH OVERLAY PANTS SKIRT","od":"11/20"},{"b":1,"c":2,"n":"NEST VELOUR 셋업","od":"11/6"},{"b":0,"c":2,"n":"CLOUD 셋업","od":"11/17"},{"b":0,"c":2,"n":"VESTA 셋업","od":"11/10"}]},"settle":{"dearweather":{"as_of":"11/29 마감 · 계산 11/30 09:15","coupon":251572,"margin":10.7,"month":"11월","months":[{"m":"10월","net":96606,"rate":24.2},{"m":"11월","net":1466465,"rate":10.7}],"name":"디어웨더","net":1466465,"platform":[{"net":351100,"p":"공홈 (수수료 3.85%)","profit":95873,"rate":"27.3%"},{"net":747170,"p":"에이블리 (수수료 7.96%)","profit":87778,"rate":"11.7%"},{"net":368195,"p":"지그재그 (수수료 9.5%)","profit":-26804,"rate":"-7.3%"}],"point":11733,"products":[{"cost":38000,"left":10616,"n":"헨리넥 라글란 니트 풀오버","price":40000,"q":1,"rate":"27.9%","s":"판매 가능"},{"cost":24111,"left":5409,"n":"셔링 A라인 미디스커트","price":26000,"q":7,"rate":"22.4%","s":"판매 가능"},{"cost":23136,"left":3654,"n":"데일리 라운드넥 크롭 니트 가디건","price":24700,"q":3,"rate":"15.8%","s":"방어"},{"cost":27778,"left":2333,"n":"랩 브이넥 리본 니트 뷔스티에","price":28350,"q":7,"rate":"8.4%","s":"위험"},{"cost":33018,"left":2065,"n":"플라워 히든밴딩 H라인 롱 스커트","price":41800,"q":25,"rate":"6.3%","s":"위험"},{"cost":17022,"left":-2109,"n":"히든밴딩 기모 코듀로이 팬츠","price":0,"q":1,"rate":"-12.4%","s":"적자"},{"cost":27958,"left":-3470,"n":"밴딩 골덴 플레어 와이드 팬츠","price":0,"q":1,"rate":"-12.4%","s":"적자"}],"profit":156847,"split":[{"n":"부가세","p":"10%","v":146647},{"n":"수수료","p":"7%","v":107971},{"n":"원가","p":"63%","v":929000},{"n":"배송비","p":"9%","v":126000},{"n":"남는 돈","p":"11%","v":156847}]},"mellin":{"as_of":"12/1 마감 · 계산 12/2 21:46","coupon":119160,"margin":18.9,"month":"12월","months":[{"m":"6월","net":1061500,"rate":45.6},{"m":"7월","net":2721945,"rate":42.7},{"m":"8월","net":2947349,"rate":35.1},{"m":"9월","net":5112188,"rate":37.7},{"m":"10월","net":6636809,"rate":29.8},{"m":"11월","net":7260790,"rate":18.8},{"m":"12월","net":398130,"rate":18.9}],"name":"멜린","net":398130,"platform":[{"net":155680,"p":"공홈 (수수료 3.85%)","profit":42918,"rate":"27.6%"},{"net":167540,"p":"29cm (수수료 30%)","profit":24924,"rate":"14.9%"},{"net":74910,"p":"무신사 (수수료 30%)","profit":7346,"rate":"9.8%"}],"point":2780,"products":[{"cost":58240,"left":17631,"n":"CLOUD SET-UP","price":91000,"q":2,"rate":"30.3%","s":"판매 가능"},{"cost":37800,"left":9417,"n":"BASIC SLIM NUDE TEE","price":54000,"q":2,"rate":"24.9%","s":"판매 가능"},{"cost":39200,"left":7656,"n":"HUSH OVERLAY PANTS SKIRT","price":57000,"q":1,"rate":"19.5%","s":"방어"},{"cost":24720,"left":2984,"n":"SOFTY CREW TEE","price":40000,"q":2,"rate":"12.1%","s":"방어"},{"cost":91940,"left":6091,"n":"VESTA SET-UP","price":132000,"q":1,"rate":"6.6%","s":"위험"},{"cost":25470,"left":1378,"n":"SILKY BOAT NECK 7 SLEEVE TOP","price":45800,"q":1,"rate":"5.4%","s":"위험"}],"profit":75188,"split":[{"n":"부가세","p":"10%","v":39813},{"n":"수수료","p":"20%","v":78729},{"n":"원가","p":"46%","v":184800},{"n":"배송비","p":"5%","v":19600},{"n":"남는 돈","p":"19%","v":75188}]}},"unpaid":{"kpi":[{"k":"미입금 건수","s":"전체 접수 대비 0.0%","tip":"미입금","v":"0건"},{"k":"미입금 주문 금액","s":"지금 입금 대기 중인 건 없음","tip":"미입금","v":"0원"},{"k":"미입금 취소","s":"입금 기한 만료·입금 전 취소","tip":"미입금","v":"0건"}],"note":"이번 기간(12/1~12/7)에는 미입금 주문이 없어요."}},"sections":[{"emoji":"📊","id":"overview","label":"한눈에 보기","tip":"오늘 하루(또는 고른 기간)의 실매출·주문·광고·가입을 한 장으로 본 화면이에요. 숫자 카드를 누르면 계산 기준이 열려요."},{"emoji":"💰","id":"sales","label":"매출","tip":""},{"emoji":"📣","id":"ads","label":"광고","tip":""},{"emoji":"👥","id":"customer","label":"고객","tip":""},{"emoji":"📦","id":"stock","label":"재고","tip":""},{"emoji":"🛰️","id":"ops","label":"운영·CS","tip":""},{"emoji":"🗓️","id":"review","label":"결산","tip":""},{"emoji":"🧾","id":"acct","label":"회계","tip":""}],"slack_sync":{"latest_post":"12/8(화) 멜린·디어웨더 데이터 업데이트 완료했습니다.","permalink":"https://blanccore.slack.com/archives/C0CEH3D28PK/p1796657590146849?thread_ts=1796657590.146849"},"stock":{"as_of":"이지어드민 가용재고 12/7 16:05 · 조회 12/8 00:50 · 옵션 421개 전수 대조(12/6 대비 9개 옵션 1개씩 감소 반영)","banner":"지금 몇 개 남았고, 언제 다시 사입해야 하는지 보는 곳이에요. 재고는 이지어드민 가용재고(12/7 16:05) 기준이고, 디어웨더 재고는 아직 연결 전이라 멜린만 나옵니다.","filters":[["전체 시즌",421],["SS",267],["FW",148],["미분류",6],["경고",152],["정상",269],["재고 0",27],["리오더·검토",8]],"kpi":[{"k":"전체 옵션","s":"상품 74개","tip":"전체옵션","v":"421개"},{"k":"경고 (3개 이하)","s":"36% · 품절 포함","tip":"경고","v":"152개"},{"k":"품절 (0개)","s":"지금 팔 수 없는 옵션","tip":"품절","v":"27개"},{"k":"경고 + ROAS 300%↑","s":"지금은 리오더 확정 건 없음","tip":"리오더판단","v":"0개"}],"products":[["포그 미 로브",6,31,11,14,"품절1 경고1 정상1",1,3,"-","FW"],["네스트 벨루아 V넥 탑",4,14,2,8,"품절0 경고2 정상0",0,3,"-","FW"],["네스트 벨루아 와이드 밴딩 스커트",6,17,2,9,"품절1 경고3 정상0",0,3,"-","FW"],["발레 플레어 쇼츠",1,7,0,6,"품절1 경고1 정상0",0,1,"-","SS"],["밴디드 미니 팬츠 스커트",4,18,5,9,"품절6 경고3 정상0",1,2,"-","SS"],["선데이 와플 플레어 스커트",67,140,15,58,"품절2 경고4 정상3",6,8,"검토·리오더 3","FW"],["이지 레이어드 슬리브리스 탑",13,15,0,2,"품절1 경고5 정상0",1,1,"-","SS"],["파우더 부츠컷 팬츠",43,117,26,48,"품절1 경고1 정상4",7,5,"-","FW"],["파우더 크롭 후드 집업",43,118,25,50,"품절1 경고1 정상4",7,6,"-","FW"],["플레인 스쿱넥 7부 탑",40,116,35,41,"품절2 경고0 정상4",1,5,"검토·리오더 2","FW"],["드레이프 와이드 팬츠",20,20,0,0,"품절0 경고4 정상2",0,0,"-","SS"],["미스트 헨리 슬리브리스 탑",64,64,0,0,"품절0 경고5 정상7",0,0,"-","SS"],["블룸 베이직 슬리브리스 탑",22,22,0,0,"품절0 경고7 정상2",0,0,"-","SS"],["사이드 슬릿 쇼츠",19,19,0,0,"품절0 경고4 정상2",0,0,"-","SS"],["슬림 헨리 탑",3,7,0,4,"품절0 경고2 정상0",0,1,"-","SS"],["엠파이어 레이스 슬리브리스 탑",21,30,3,6,"품절0 경고6 정상2",0,1,"-","SS"],["코지 트랙 와이드 팬츠",30,47,5,12,"품절0 경고2 정상4",2,2,"-","FW"],["플레어 스웨트 팬츠",19,19,0,0,"품절0 경고3 정상3",0,0,"-","SS"],["듀이 홀터넥 탑",8,8,0,0,"품절0 경고3 정상0",0,0,"-","FW"],["콘트라스트 밴드 미니 스커트",5,6,0,1,"품절0 경고2 정상0",1,1,"-","FW"],["하프 슬리브 베이직 티",4,6,0,2,"품절0 경고2 정상0",0,1,"-","FW"],["라운드 넥 립 가디건",69,93,11,13,"품절0 경고2 정상7",1,2,"-","SS"],["루즈 스쿱 숏 가디건",32,32,0,0,"품절0 경고1 정상5",0,0,"-","SS"],["선데이 코지 티",39,39,0,0,"품절0 경고1 정상7",0,0,"-","SS"],["소르베 립 티",42,42,0,0,"품절0 경고2 정상6",0,0,"-","SS"],["소프트 V넥 티",44,44,0,0,"품절0 경고1 정상7",0,0,"-","SS"],["코지 와이드 밴딩 팬츠",69,92,10,13,"품절0 경고4 정상5",1,2,"-","SS"],["허쉬 오버레이 팬츠 스커트",8,32,6,18,"품절7 경고1 정상1",3,3,"-","FW"],["피크닉 체크 쇼츠",12,18,3,3,"품절0 경고6 정상0",0,1,"-","SS"],["페플럼 헨리 티",12,16,2,2,"품절0 경고1 정상2",0,1,"-","SS"],["실키 보트넥 7부 탑",12,17,2,3,"품절0 경고1 정상2",0,1,"-","FW"],["슬립 립 캐미솔 탑",63,91,14,14,"품절0 경고2 정상7",0,3,"-","SS"],["소프티 크루 티",240,315,62,13,"품절0 경고1 정상14",0,2,"-","SS"],["소프티 버튼 쇼츠",243,316,63,10,"품절0 경고2 정상13",1,2,"-","SS"],["브리즈 린넨 팬츠",8,12,3,1,"품절0 경고2 정상1",0,1,"-","SS"],["브리즈 린넨 쇼츠",21,27,5,1,"품절0 경고3 정상3",0,1,"-","SS"],["브리즈 린넨 셔츠",3,12,6,3,"품절1 경고2 정상0",0,1,"-","SS"],["보트넥 이너 브라 티",31,34,3,0,"품절0 경고5 정상4",0,0,"-","SS"],["베이직 슬림 누드 티",14,18,1,3,"품절0 경고1 정상3",0,1,"-","SS"],["베스타 하이 넥 집업",16,45,16,13,"품절0 경고1 정상3",0,5,"검토·리오더 1","FW"],["베스타 플레어 팬츠",16,47,19,12,"품절0 경고3 정상1",0,5,"검토·리오더 2","FW"],["루즈 스쿱 롱 가디건",10,15,3,2,"품절1 경고5 정상0",0,1,"-","SS"],["레이스 트림 스트라이프 캐미솔 탑 샘플",14,22,2,6,"품절0 경고5 정상1",0,2,"-","미분류"],["레오타드 헨리 티",143,237,68,26,"품절0 경고3 정상9",1,4,"-","SS"],["레오타드 버튼 쇼츠",131,231,77,23,"품절1 경고2 정상9",1,4,"-","SS"],["레오타드 루쉬 티",138,234,84,12,"품절0 경고1 정상11",0,2,"-","SS"],["러블리 트위스트 미니 드레스",11,15,2,2,"품절1 경고5 정상0",0,1,"-","SS"],["드림 슬립 드레스",6,10,2,2,"품절0 경고1 정상1",0,1,"-","SS"],["Scene 집업 후디",15,15,0,0,"품절0 경고0 정상3",0,0,"-","FW"],["레이어드 블루 체크 후디",6,6,0,0,"품절0 경고0 정상1",0,0,"-","SS"],["립 버튼 투웨이 팬츠",70,74,0,4,"품절0 경고0 정상3",2,2,"-","FW"],["립 슬리브리스 탑",18,18,0,0,"품절0 경고0 정상4",0,0,"-","SS"],["립 크루 티",11,11,0,0,"품절0 경고0 정상2",0,0,"-","SS"],["버튼 슬릿 스쿱넥 탑",93,116,10,13,"품절0 경고0 정상6",3,3,"-","FW"],["선데이 와플 카라 딥 V넥 티",87,158,15,56,"품절0 경고0 정상3",6,8,"-","FW"],["소프트 하프 삭스",368,370,0,2,"품절0 경고0 정상5",0,2,"-","FW"],["슬릭 모크넥 반팔 탑",97,117,8,12,"품절0 경고0 정상6",2,3,"-","FW"],["슬립 맥시 롱 드레스",34,34,0,0,"품절0 경고0 정상6",0,0,"-","SS"],["코지 트랙 집업",36,59,3,20,"품절0 경고0 정상6",1,1,"-","FW"],["클라우드 라운드 가디건",34,89,14,41,"품절0 경고0 정상4",8,6,"-","FW"],["클라우드 프릴 팬츠",35,90,14,41,"품절0 경고0 정상4",8,6,"-","FW"],["플라워 셔링 탑",14,14,0,0,"품절0 경고0 정상3",0,0,"-","SS"],["홀터 넥 스트라이프 후디 세트",81,85,3,1,"품절0 경고0 정상4",0,1,"-","FW"],["헤이즈 스트레이트 팬츠",71,78,6,1,"품절0 경고0 정상6",1,0,"-","FW"],["포그 플리스 후드 집업",74,103,18,11,"품절0 경고0 정상3",2,2,"-","FW"],["포그 플리스 조거 팬츠",75,104,18,11,"품절0 경고0 정상6",2,2,"-","FW"],["캔디 스트라이프 크롭 후드 집업",72,78,3,3,"품절0 경고0 정상2",0,1,"-","FW"],["아일렛 오버사이즈 후드집업",67,86,17,2,"품절0 경고0 정상3",0,1,"-","FW"],["소프트 미 하프 삭스",314,370,51,5,"품절0 경고0 정상5",0,0,"-","FW"],["소프트 미 롱 삭스",333,370,6,31,"품절0 경고0 정상5",0,9,"-","FW"],["소프트 롱 삭스",368,370,1,1,"품절0 경고0 정상5",0,1,"-","FW"],["브리즈 플레어 스커트",9,12,2,1,"품절0 경고0 정상2",0,1,"-","SS"],["레이스 트림 스트라이프 캐미솔 탑",296,413,81,36,"품절0 경고0 정상6",0,5,"-","SS"],["레이스 트림 스트라이프 쇼츠",316,443,88,39,"품절0 경고0 정상6",0,5,"-","SS"]],"reorder":[["선데이 와플 플레어 스커트","검토·리오더 3",67,6],["플레인 스쿱넥 7부 탑","검토·리오더 2",40,1],["베스타 하이 넥 집업","검토·리오더 1",16,0],["베스타 플레어 팬츠","검토·리오더 2",16,0]],"rule":"리오더 판단: 재고가 3개 이하이고 상품·색상 7일 최다 판매가 5건 이상이면서 단일 광고 ROAS 300% 이상이면 「리오더」, 7일 최다가 5건 이상인데 ROAS가 모자라거나 광고가 없으면 「검토」예요."},"tips":{"CPC":{"d":"광고 클릭 한 번에 드는 비용이에요.","t":"CPC"},"CPM":{"d":"광고가 1,000번 보이는 데 드는 비용이에요.","t":"CPM"},"CS":{"d":"들어온 문의 내용과 답변 여부, 답변 기한을 보여줘요(답변 기한 = 접수 후 1영업일 23:59).","t":"CS 접수 · 답변"},"ROAS":{"d":"광고로 번 구매 금액 ÷ 광고비예요. 100%면 쓴 만큼 벌었다는 뜻이고, 300%면 3배 벌었다는 뜻이에요.","t":"ROAS"},"가입인원":{"d":"카페24 회원 목록의 가입일 기준으로 센 새 회원 수예요.","t":"가입 인원"},"경고":{"d":"재고가 3개 이하인 옵션이에요(품절 포함).","t":"경고"},"광고구매":{"d":"광고를 보고 구매한 건수예요(플랫폼이 잡은 값이라 실제 주문과 다를 수 있어요).","t":"광고 구매"},"광고비":{"d":"메타·지그재그·에이블리 등 광고에 쓴 비용이에요. 판매처별로 따로 봐요.","t":"광고비"},"구매당비용":{"d":"광고비 ÷ 광고 구매 건수예요. 한 건을 팔기 위해 쓴 광고비예요.","t":"구매당 비용"},"놓친지출":{"d":"월 예산 시트에 없는데 메일 영수증·청구서로 확인된 지출이에요.","t":"놓친 지출 후보"},"누적회원":{"d":"지금까지 가입한 전체 회원 수예요(탈퇴 회원은 빠져요).","t":"누적 회원"},"리오더판단":{"d":"재고가 3개 이하 + 7일 최다 판매 5건 이상 + 광고 ROAS 300% 이상이면 「리오더」, 판매는 많은데 ROAS가 모자라면 「검토」예요.","t":"리오더 판단"},"마진율":{"d":"남는 돈 ÷ 원가 확인 매출이에요. 광고비는 넣지 않았어요.","t":"마진율"},"매달나가는비용":{"d":"3개월 이상 기록된 업체를 월별로 비교한 표예요. 빨간 칸은 9월 이후 기록이 끊긴 곳이에요.","t":"매달 나가는 비용"},"매출100":{"d":"매출 100원이 부가세·수수료·원가·배송비로 나가고 얼마 남는지 보여줘요.","t":"매출 100원이"},"미입금":{"d":"무통장 등으로 주문했지만 돈이 들어오지 않은 주문이에요. 취소와 따로 세요.","t":"미입금"},"반품건수":{"d":"주문일 기준으로 센 반품 주문 수예요. 반품 신청일 기준은 따로 표시해요.","t":"반품 건수"},"반품금액":{"d":"반품된 주문의 결제 금액 합계예요.","t":"반품 금액"},"반품률":{"d":"반품 건수 ÷ 주문 건수예요. 20%면 주문 5건 중 1건이 돌아온다는 뜻이에요.","t":"반품률"},"배송지연":{"d":"발송 기한이 지났거나 판매처 화면에 지연으로 표시된 건이에요.","t":"배송 지연"},"브랜드별":{"d":"멜린과 디어웨더를 합치지 않고 따로 보여줘요.","t":"브랜드별"},"실매출":{"d":"주문 매출에서 반품을 뺀 금액이에요. 취소는 처음부터 빠져요.","t":"실매출"},"실주문":{"d":"취소와 반품을 모두 뺀 실제 주문 수예요.","t":"실 주문건"},"오늘마감":{"d":"오늘 23:59까지 발송해야 하는 건이에요.","t":"오늘 마감"},"월비용장부":{"d":"월 예산 시트의 월별 지출을 한 화면에 모은 장부예요.","t":"월 비용 장부"},"유입":{"d":"방문자가 어디서 들어왔는지(검색·광고·SNS 등)예요.","t":"유입"},"일별표":{"d":"날짜별 주문·취소·반품·매출·광고비·가입을 하루 한 줄로 모은 표예요.","t":"일별 전체 데이터"},"장바구니":{"d":"광고를 보고 장바구니에 담은 건수예요.","t":"장바구니 담기"},"재고":{"d":"이지어드민 현재고조회 기준 가용 재고예요.","t":"재고"},"전월대비":{"d":"고른 기간을 한 달 앞으로 옮긴 기간과 비교한 값이에요.","t":"전월 같은 기간"},"전체옵션":{"d":"색상·사이즈까지 나눈 옵션 개수예요.","t":"전체 옵션"},"정산":{"d":"판매처 수수료·원가·부가세·배송비를 뺀 뒤 남는 돈이에요(광고비는 제외).","t":"정산"},"주문매출":{"d":"반품을 빼기 전의 주문 금액이에요. 반품이 나면 실매출보다 커져요.","t":"주문 매출"},"집행일수":{"d":"그 광고가 실제로 돈을 쓴 날 수예요.","t":"집행 일수"},"채널매출":{"d":"판매처(채널)별 실매출과 전월 같은 기간 대비 증감이에요.","t":"채널별 매출 비중"},"취소건수":{"d":"취소 처리된 주문 수예요(주문일 기준). 입금 전 미입금은 「미입금」에 따로 있어요.","t":"취소 건수"},"취소금액":{"d":"취소된 주문의 금액이에요. 판매처가 0원으로 내려주면 0원이에요.","t":"취소 금액"},"클릭뒤구매":{"d":"광고를 클릭한 사람 중 구매한 비율이에요.","t":"클릭 뒤 구매율"},"클릭률":{"d":"광고가 보인 횟수 중 클릭한 비율이에요.","t":"클릭률(CTR)"},"퍼널":{"d":"사이트 방문부터 구매까지 단계별로 남은 사람 수예요.","t":"퍼널"},"품절":{"d":"재고가 0개라 지금 팔 수 없는 옵션이에요.","t":"품절"},"하루평균":{"d":"고른 기간 값을 날짜 수로 나눈 평균이에요.","t":"하루 평균"},"확인된미답변":{"d":"숫자로 확인된, 아직 답하지 않은 문의 수예요.","t":"확인된 미답변"}}};
+
+/* ------------------------------------------------------------ 시작 */
+async function boot() {
+  let d = window.initialData;
+  if (!d || !d.periods) {
+    try {
+      const r = await fetch('api/load', {cache: 'no-store'});
+      if (r.ok) d = await r.json();
+    } catch (err) { /* 백엔드가 없어도 저장된 값으로 그린다 */ }
+  }
+  DATA = d || {};
+  if (!DATA.periods) {
+    $('#view').innerHTML = '<div class="card"><div class="empty">리포트 데이터를 불러오지 못했어요.<br>잠시 뒤 다시 열거나 원본 대시보드를 확인해 주세요.</div></div>';
+    return;
+  }
+  render();
+}
+boot();
+</script>
+</body>
+</html>
