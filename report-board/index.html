@@ -700,14 +700,20 @@ function viewSales() {
     const R = S.returns;
     const rd = V.returns_daily || [];
     const bp = pickBrand(V.brands);
+    const canRows = (S.cancels.platform || []).filter(r => isAll() || r.p.indexOf(bn(curBrand)) === 0);
+    const canAmt = canRows.reduce((a, r) => a + (r.amt || 0), 0);
+    const bCan = isAll() ? V.cancels : (bp ? bp.cancels : 0);
+    const bOrd = isAll() ? V.orders_total : (bp ? bp.orders : 0);
+    const bRate = (bOrd + bCan) ? Math.round(bCan / (bOrd + bCan) * 1000) / 10 : 0;
     html += '<div class="card flat"><div class="grid">' +
       kpi('반품 건수', (isAll() ? V.returns : (bp ? bp.returns : 0)) + '건',
         '주문일 기준 · 반품률 ' + (isAll() ? (V.return_rate || 0) : (bp && bp.orders ? Math.round(bp.returns / bp.orders * 1000) / 10 : 0)) + '%', '반품건수') +
       kpi('반품 금액', won(isAll() ? V.return_amt : (bp ? bp.return_amt : 0)), '주문 금액 대비 ' + (V.return_amt_share || 0) + '%', '반품금액') +
-      kpi('취소 건수', (isAll() ? V.cancels : (bp ? bp.cancels : 0)) + '건', '취소율 ' + (V.cancel_rate || 0) + '% · ' + won(isAll() ? V.cancel_amt : 0), '취소건수') +
+      kpi('취소 건수', bCan + '건', '취소율 ' + bRate + '%' + (V.base_period ? ' · ' + won(canAmt) : ''), '취소건수') +
       kpi('반품 신청', '5건', '신청일 기준 · 476,963원 · 12/1~12/7 화면', '반품') +
       '</div><div class="note">' + (isAll() ? '3개 브랜드 합산이에요.' : bn(curBrand) + ' 값이에요.') +
-      (isAll() ? ' 앞의 세 숫자는 ' + esc(p.label) + ' 값이에요.' : '') + ' 신청일 기준 건수는 12/1~12/7 화면 값이라 기간을 바꿔도 그대로입니다.</div></div>';
+      (isAll() ? ' 앞의 세 숫자는 ' + esc(p.label) + ' 값이에요.' : '') + ' 신청일 기준 건수는 12/1~12/7 화면 값이라 기간을 바꿔도 그대로입니다.' +
+      (V.base_period ? '' : ' 취소 금액은 12/1~12/7 화면에만 있어요.') + '</div></div>';
     html += card('일별 반품 · ' + (p.short || p.label), '주문 / 반품 / 금액 / 반품률',
       '<div class="row4 thead thead4"><span>날짜</span><span>주문</span><span>반품</span><span>금액</span><span>반품률</span></div>' +
       rd.map(d => '<div class="row4"><div><b>' + esc(d.d) + '</b> <span style="color:var(--muted);font-size:10px">' + esc(d.w) + '</span></div>' +
@@ -762,12 +768,17 @@ function viewSales() {
     const C = S.cancels;
     const cd = V.cancels_daily || [];
     const cb = pickBrand(V.brands);
+    const canRows = (C.platform || []).filter(r => isAll() || r.p.indexOf(bn(curBrand)) === 0);
+    const canAmt = canRows.reduce((a, r) => a + (r.amt || 0), 0);
+    const bCan2 = isAll() ? V.cancels : (cb ? cb.cancels : 0);
+    const bOrd2 = isAll() ? V.orders_total : (cb ? cb.orders : 0);
+    const bRate2 = (bOrd2 + bCan2) ? Math.round(bCan2 / (bOrd2 + bCan2) * 1000) / 10 : 0;
     html += '<div class="card flat"><div class="grid">' +
-      kpi('취소 건수', (isAll() ? V.cancels : (cb ? cb.cancels : 0)) + '건',
-        '주문일 기준 · 취소율 ' + (V.cancel_rate || 0) + '%', '취소건수') +
-      kpi('취소 금액', won(isAll() ? V.cancel_amt : 0), '미입금은 뺀 값', '취소금액') +
-      kpi('같은 기간 주문', (isAll() ? (V.orders_total || 0) : (cb ? cb.orders : 0)) + '건', '취소를 뺀 주문 수', '주문매출') +
-      kpi('일평균 취소', (Math.round(((isAll() ? V.cancels : (cb ? cb.cancels : 0)) || 0) / (V.days || 1) * 10) / 10) + '건', (V.days || 1) + '일 기준', '취소건수') +
+      kpi('취소 건수', bCan2 + '건', '주문일 기준 · 취소율 ' + bRate2 + '%', '취소건수') +
+      kpi('취소 금액', isAll() ? won(V.cancel_amt) : (V.base_period ? won(canAmt) : '—'),
+        V.base_period ? '미입금은 뺀 값' : '12/1~12/7 화면에만 있어요', '취소금액') +
+      kpi('같은 기간 주문', bOrd2 + '건', '취소를 뺀 주문 수', '주문매출') +
+      kpi('일평균 취소', (Math.round((isAll() ? V.cancels : (cb ? cb.cancels : 0)) / (V.days || 1) * 10) / 10) + '건', (V.days || 1) + '일 기준', '취소건수') +
       '</div><div class="note">' + (isAll() ? '3개 브랜드 합산 · ' : bn(curBrand) + ' · ') + esc(p.label) + ' 값이에요. 기간 버튼을 바꾸면 함께 바뀝니다.</div></div>';
     html += card('일별 취소 · ' + (p.short || p.label), '주문 / 취소 / 금액 / 취소율',
       '<div class="row4 thead thead4"><span>날짜</span><span>주문</span><span>취소</span><span>금액</span><span>취소율</span></div>' +
