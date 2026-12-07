@@ -992,7 +992,7 @@ function viewAds() {
         '<div class="rows">' + (BX.active || []).map(x => '<div class="row"><div class="nm">' + esc(x.n) +
           '<small>' + esc(x.set) + '</small><small>지출 ' + nf(x.spend) + '원 · 노출 ' + nf(x.imp) + ' · 클릭 ' + x.clk + '</small></div>' +
           '<div class="val">' + (x.ctr ? x.ctr + '%' : '-') + '</div></div>').join('') + '</div>' +
-        '<div class="note">' + esc((BX.stopped || {}).note || '') + ' · 중단 ' + nf((BX.stopped || {}).spend || 0) + '원</div>',
+        '<div class="note">' + esc((BX.stopped || {}).note || '') + '</div>',
         '집행일수', fixedTag('12/7 화면'));
       html += card('블랙서 광고 세트별', '5개 세트 · 11/8~12/7',
         '<div class="row4 thead thead4"><span>세트</span><span>소재</span><span>지출</span><span>노출</span><span>클릭</span></div>' +
