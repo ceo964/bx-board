@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<title>ROAS 500 현황판</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --ink: #111318;
+    --muted: #646a78;
+    --line: #e4e7ed;
+    --accent: #e5484d;
+    --accent-soft: rgba(229, 72, 77, 0.1);
+    --green: #18a957;
+    --green-soft: rgba(24, 169, 87, 0.12);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --blue: #2563eb;
+    --blue-soft: rgba(37, 99, 235, 0.1);
+    --shadow: 0 2px 10px rgba(17, 19, 24, 0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0e12;
+      --surface: #151820;
+      --surface-2: #1d212b;
+      --ink: #f3f5f8;
+      --muted: #939aa8;
+      --line: #272c38;
+      --accent: #ff5c61;
+      --accent-soft: rgba(255, 92, 97, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 2px 0 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .updated {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .big-roas {
+    font-family: 'Barlow Condensed', 'JetBrains Mono', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .big-roas span {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .goal-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .progress-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #f59e0b 70%, var(--green));
+    width: 39.6%;
+    transition: width 0.35s ease;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kpi {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .kpi-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 720px) {
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .brand-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .brand-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .b-ok { background: var(--green-soft); color: var(--green); }
+  .b-warn { background: var(--amber-soft); color: var(--amber); }
+  .b-cut { background: var(--accent-soft); color: var(--accent); }
+  .b-info { background: var(--blue-soft); color: var(--blue); }
+
+  .brand-roas {
+    font-family: 'Barlow Condensed', 'JetBrains Mono', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 6px;
+  }
+  .brand-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .ad-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ad-item {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 12px;
+    background: var(--bg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .ad-left { min-width: 0; flex: 1; }
+  .ad-title {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ad-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', 'Pretendard', sans-serif;
+  }
+  .ad-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .ad-roas {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  /* 소재 썸네일 */
+  .ad-item.has-img { cursor: zoom-in; }
+  .hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: -4px 0 10px;
+  }
+  .ad-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    display: block;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .thumb-ph {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    border: 1px dashed var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .ad-item.with-thumb .ad-left { padding-left: 2px; }
+
+  /* 확대 보기 */
+  .lb {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    background: rgba(8, 9, 12, 0.9);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .lb.open { display: flex; }
+  .lb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .lb-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .lb-title {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: #fff;
+    word-break: break-word;
+  }
+  .lb-meta {
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+  .lb-close {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lb-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: auto 0;
+  }
+  .lb-img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    border-radius: 12px;
+    background: #000;
+  }
+  .lb-fig { margin: 0; width: 100%; max-width: 520px; }
+  .lb-cap {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.5);
+    text-align: center;
+    margin-top: 7px;
+  }
+
+  .sim-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .slider-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 600px) {
+    .sim-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .sim-cell {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .sim-cell.target {
+    outline: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .rules {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rule {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .rule input {
+    margin-top: 3px;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--green);
+    flex-shrink: 0;
+  }
+  .rule-text {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .rule-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .rule.done .rule-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  @media (min-width: 600px) {
+    .actions { grid-template-columns: 1fr 1fr; }
+  }
+  .btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    padding: 13px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .btn.secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="eyebrow">BLANCCORE · META ADS</div>
+      <h1>ROAS 500 현황판</h1>
+    </div>
+    <div class="updated">기준: 11.08 ~ 12.07</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="big-roas">197.9% <span>/ 목표 500%</span></div>
+      <div class="goal-pill">달성률 39.6%</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill"></div></div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">30일 총 지출</div>
+        <div class="kpi-val">2,886,578원</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">30일 전환 매출</div>
+        <div class="kpi-val">5,711,140원</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">가동 소재 (3사)</div>
+        <div class="kpi-val">23개 ON</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" id="brandTabs">
+    <button class="tab active" data-brand="all">전체 3사</button>
+    <button class="tab" data-brand="mellin">멜린</button>
+    <button class="tab" data-brand="dearweather">디어웨더</button>
+    <button class="tab" data-brand="blaxer">블랙서</button>
+  </div>
+
+  <div class="grid-3">
+    <div class="brand-card" data-card="mellin">
+      <div class="brand-head">
+        <div class="brand-name">멜린 (Mellin)</div>
+        <span class="badge b-warn">소재 부족 · 2개</span>
+      </div>
+      <div class="brand-roas">248.4%</div>
+      <div class="brand-meta">
+        <span>지출 2,094,537원 · 매출 5,203,040원</span>
+        <span>12/1~7 최근 ROAS: 96.5% (보충 시급)</span>
+      </div>
+    </div>
+
+    <div class="brand-card" data-card="dearweather">
+      <div class="brand-head">
+        <div class="brand-name">디어웨더</div>
+        <span class="badge b-ok">가동 충분 · 10개</span>
+      </div>
+      <div class="brand-roas">78.0%</div>
+      <div class="brand-meta">
+        <span>지출 651,786원 · 매출 508,100원</span>
+        <span>고효율 2건 재가동 + CPC 1,320원 1건 컷</span>
+      </div>
+    </div>
+
+    <div class="brand-card" data-card="blaxer">
+      <div class="brand-head">
+        <div class="brand-name">블랙서</div>
+        <span class="badge b-info">프리오더 11개 ON</span>
+      </div>
+      <div class="brand-roas">0.0%</div>
+      <div class="brand-meta">
+        <span>지출 140,255원 · CTR 4.40% · CPC 277원</span>
+        <span>12/7 프리오더 1+1 세트 전환 추적 중</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2 class="section-title">현재 투입 중인 광고 소재</h2>
+      <span class="section-sub" id="adCountLabel">23건 가동 중</span>
+    </div>
+    <div class="tabs" id="statusTabs" style="margin-bottom:10px;">
+      <button class="tab active" data-status="live">현재 ON (23)</button>
+      <button class="tab" data-status="ref">11월 고효율 · OFF 기록</button>
+    </div>
+    <div class="hint">소재를 누르면 실제 집행 이미지를 크게 볼 수 있습니다</div>
+    <div class="ad-list" id="adList"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2 class="section-title">월매출 5,000만 원 손익 계산기</h2>
+      <span class="section-sub">자사몰 ROAS 기준</span>
+    </div>
+    <div class="sim-box">
+      <div class="slider-row">
+        <span>월 매체비 예산</span>
+        <span id="budgetLabel">500만 원</span>
+      </div>
+      <input type="range" id="budgetSlider" min="100" max="1000" step="50" value="500">
+      <div class="sim-grid" id="simGrid"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2 class="section-title">ROAS 500 실전 운영 원칙</h2>
+      <span class="section-sub">주간 체크</span>
+    </div>
+    <div class="rules" id="ruleList"></div>
+  </div>
+
+</div>
+
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="소재 이미지 확대 보기">
+  <div class="lb-head">
+    <div style="min-width:0">
+      <div class="lb-eyebrow" id="lbBrand"></div>
+      <div class="lb-title" id="lbTitle"></div>
+      <div class="lb-meta" id="lbMeta"></div>
+    </div>
+    <button class="lb-close" id="lbClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="lb-body" id="lbBody"></div>
+</div>
+
+<script>
+const ADS = [
+  // 현재 ON (23개)
+  { status: 'live', brand: 'mellin', name: '1126-HG36-02 CLOUD 2컬러', meta: '지출 28,234 · CPC 601 · CTR 5.30% · 구매 1', roas: '487%', tag: '재가동 ON', cls: 'b-ok' },
+  { status: 'live', brand: 'mellin', name: '1130-HG36-S95 CLOUD GRAY 줄무늬카드', meta: '지출 39,959 · CPC 714 · CTR 4.90% · 구매 2', roas: '453%', tag: '가동 중', cls: 'b-ok' },
+
+  { status: 'live', brand: 'dearweather', name: 'dw_1117_single2_flower01', meta: '지출 60,263 · CPC 374 · CTR 4.95% · 구매 4', roas: '278%', tag: '재가동 ON', cls: 'b-ok' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1201_skirt01', meta: '지출 43,809 · CPC 522 · CTR 4.59% · 구매 1', roas: '223%', tag: '가동 중', cls: 'b-ok' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1127_notxt_charlace02', meta: '지출 24,561 · CPC 378 · CTR 8.08% · 구매 1', roas: '217%', tag: '재가동 ON', cls: 'b-ok' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1201_deepvknit01', meta: '지출 4,649 · CPC 775 · CTR 2.62% · 전환 0', roas: '0%', tag: '가동 중', cls: 'b-warn' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1201_halfcardigan01', meta: '지출 1,402 · 초기 소진 중', roas: '측정중', tag: '가동 중', cls: 'b-info' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1207_hakaek_msg01', meta: '12/7 신규 세팅 · 하객룩 메시지형', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1207_hakaek_app01', meta: '12/7 신규 세팅 · 하객룩', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1207_skirt_inset01', meta: '12/7 신규 세팅 · 치마모음', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1207_skirt_fit01', meta: '12/7 신규 세팅 · 치마모음', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'dearweather', name: 'dw_1207_skirt_app01', meta: '12/7 신규 세팅 · 치마모음', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A005 레오파드-이미지01', meta: '지출 13,459 · CPC 498 · CTR 3.41%', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A008 브레이디드 다크브라운골드-연출컷', meta: '지출 636 · CPC 318 · CTR 4.55%', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A020 오벌버클 브라운골드-연출컷', meta: '지출 500 · CPC 500 · CTR 2.86%', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-인스타게시물-프리오더(게시물 사용)', meta: '지출 477 · CPC 477 · CTR 5.56%', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A019 와이드스터드 블랙-이미지05', meta: '지출 463 · 초기 소진 중', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A019 와이드스터드 블랙-연출컷', meta: '지출 452 · 초기 소진 중', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A018 믹스스터드 브라운-이미지02', meta: '지출 387 · 초기 소진 중', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A017 데이지콘초 블랙-연출컷', meta: '지출 358 · CPC 179 · CTR 5.71%', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A017 데이지콘초 블랙-이미지06', meta: '지출 307 · CPC 307 · CTR 5.00%', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A020 오벌버클 브라운골드-이미지04', meta: '지출 78 · 초기 소진 중', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+  { status: 'live', brand: 'blaxer', name: '1207-블랙서-A008 브레이디드 다크브라운골드-이미지03', meta: '지출 9 · 초기 소진 중', roas: '측정중', tag: '신규 ON', cls: 'b-info' },
+
+  // 11월 고효율 레퍼런스 · OFF 기록
+  { status: 'ref', brand: 'mellin', name: '1105-BF 셋업 6종 가격 슬라이드', meta: '지출 229,634 · CPC 270 · 구매 17', roas: '703%', tag: '11월 레퍼런스', cls: 'b-info' },
+  { status: 'ref', brand: 'mellin', name: '1103-BF 연말 코디 모음 캐러셀', meta: '지출 103,708 · CPC 1,264 · 구매 5', roas: '483%', tag: '11월 레퍼런스', cls: 'b-info' },
+  { status: 'ref', brand: 'mellin', name: '1105-BF 블프 포스터 셋업 모음', meta: '지출 167,362 · CPC 334 · 구매 10', roas: '457%', tag: '11월 레퍼런스', cls: 'b-info' },
+  { status: 'ref', brand: 'mellin', name: '1122-CLOUD-02 인플루언서 말풍선', meta: '지출 277,860 · CPC 481 · 구매 6', roas: '133%', tag: '금일 OFF', cls: 'b-cut' },
+  { status: 'ref', brand: 'mellin', name: '1126-HG36-06 CLOUD ROSE RED', meta: '지출 98,253 · 구매 1', roas: '59%', tag: '금일 OFF', cls: 'b-cut' },
+  { status: 'ref', brand: 'mellin', name: '1126-HG36-07 CLOUD 2컬러', meta: '지출 71,360 · 구매 0', roas: '0%', tag: '금일 OFF', cls: 'b-cut' },
+  { status: 'ref', brand: 'dearweather', name: 'dw_1201_capvtop01', meta: '지출 7,920 · CPC 990 · 전환 0', roas: '0%', tag: '금일 OFF', cls: 'b-cut' }
+];
+
+// 실제 집행 중인 소재 이미지 (메타 광고 관리자 / 슬랙 #멜린-광고현황 원본)
+const IMG = {
+  '1126-HG36-02 CLOUD 2컬러': 'images/mellin_hg36_02.jpg',
+  '1130-HG36-S95 CLOUD GRAY 줄무늬카드': 'images/mellin_hg36_s95.jpg',
+
+  'dw_1117_single2_flower01': 'images/dw_1117_flower01.jpg',
+  'dw_1201_skirt01': 'images/dw_1201_skirt01.jpg',
+  'dw_1127_notxt_charlace02': 'images/dw_1127_charlace02.jpg',
+  'dw_1201_deepvknit01': 'images/dw_1201_deepvknit01.jpg',
+  'dw_1201_halfcardigan01': 'images/dw_1201_halfcardigan01.jpg',
+  'dw_1207_hakaek_msg01': 'images/dw_1207_hakaek_msg01.jpg',
+  'dw_1207_hakaek_app01': 'images/dw_1207_hakaek_app01.jpg',
+  'dw_1207_skirt_inset01': 'images/dw_1207_skirt_inset01.jpg',
+  'dw_1207_skirt_fit01': 'images/dw_1207_skirt_fit01.jpg',
+  'dw_1207_skirt_app01': 'images/dw_1207_skirt_app01.jpg',
+
+  '1207-블랙서-A005 레오파드-이미지01': 'images/bx_a005_img01.jpg',
+  '1207-블랙서-A008 브레이디드 다크브라운골드-연출컷': 'images/bx_a008_belt.jpg',
+  '1207-블랙서-A020 오벌버클 브라운골드-연출컷': 'images/bx_a020_belt.jpg',
+  '1207-블랙서-인스타게시물-프리오더(게시물 사용)': 'images/bx_ig_post.jpg',
+  '1207-블랙서-A019 와이드스터드 블랙-이미지05': 'images/bx_a019_img05.jpg',
+  '1207-블랙서-A019 와이드스터드 블랙-연출컷': 'images/bx_a019_belt.jpg',
+  '1207-블랙서-A018 믹스스터드 브라운-이미지02': 'images/bx_a018_img02.jpg',
+  '1207-블랙서-A017 데이지콘초 블랙-연출컷': 'images/bx_a017_belt.jpg',
+  '1207-블랙서-A017 데이지콘초 블랙-이미지06': 'images/bx_a017_img06.jpg',
+  '1207-블랙서-A020 오벌버클 브라운골드-이미지04': 'images/bx_a020_img04.jpg',
+  '1207-블랙서-A008 브레이디드 다크브라운골드-이미지03': 'images/bx_a008_img03.jpg',
+
+  '1105-BF 셋업 6종 가격 슬라이드': 'images/ref_1105_setup6.jpg',
+  '1103-BF 연말 코디 모음 캐러셀': 'images/ref_1103_yeonmal.jpg',
+  '1105-BF 블프 포스터 셋업 모음': 'images/ref_1105_blackfriday.jpg',
+  '1126-HG36-06 CLOUD ROSE RED': 'images/ref_hg36_06.jpg',
+  '1126-HG36-07 CLOUD 2컬러': 'images/ref_hg36_07.jpg'
+};
+
+// 디어웨더 12/7 캐러셀은 전체 카드 원본도 함께 (확대 보기 아래에 붙임)
+const SHEET = {
+  'dw_1207_hakaek_msg01': 'images/dw_1207_hakaek_msg01_sheet.jpg',
+  'dw_1207_hakaek_app01': 'images/dw_1207_hakaek_app01_sheet.jpg',
+  'dw_1207_skirt_inset01': 'images/dw_1207_skirt_inset01_sheet.jpg',
+  'dw_1207_skirt_fit01': 'images/dw_1207_skirt_fit01_sheet.jpg',
+  'dw_1207_skirt_app01': 'images/dw_1207_skirt_app01_sheet.jpg'
+};
+
+const BRAND_LABEL = { mellin: 'ML', dearweather: 'DW', blaxer: 'BX' };
+
+const RULES = [
+  { id: 'r1', title: 'CPC 1,000원 초과 · 장바구니 0건 당일 컷', desc: '소액 소진 단계라도 클릭 비용 높으면 바로 OFF' },
+  { id: 'r2', title: '최소 가동 3~5개 유지 + 주 2회(월/목) 3~5개 투입', desc: '20~40개 몰아넣기 금지, 테스트 예산 분산 방지' },
+  { id: 'r3', title: '제작·세팅은 퇴근 전, 시작은 다음 날 00:00 또는 09:00 예약', desc: '저녁 즉시 게시 시 밤 시간대 일예산 쏠림 방지' },
+  { id: 'r4', title: '금·토 보수적 감액 → 일요일 오후~월요일 밤 집중', desc: '쇼만마 4개월 실전 패턴 반영' },
+  { id: 'r5', title: '착용·시딩 톤 + 가격 슬라이드 포맷 우선 제작', desc: '11월 ROAS 703% 검증 포맷의 12월 홀리데이 버전' }
+];
+
+let currentBrand = 'all';
+let currentStatus = 'live';
+
+let renderedAds = [];
+
+function renderAds() {
+  const list = document.getElementById('adList');
+  const filtered = ADS.filter(a => a.status === currentStatus && (currentBrand === 'all' || a.brand === currentBrand));
+  renderedAds = filtered;
+  const withImg = filtered.filter(a => IMG[a.name]).length;
+  document.getElementById('adCountLabel').textContent = `${filtered.length}건 표시 · 사진 ${withImg}개`;
+  list.innerHTML = filtered.map((a, i) => {
+    const src = IMG[a.name];
+    const ph = `<div class="thumb-ph">${BRAND_LABEL[a.brand] || '·'}</div>`;
+    return `
+    <div class="ad-item ${src ? 'has-img' : ''}" data-idx="${i}">
+      ${src ? `<img class="ad-thumb" src="${src}" alt="${a.name} 소재 이미지" loading="lazy">` : ph}
+      <div class="ad-left">
+        <div class="ad-title">${a.name}</div>
+        <div class="ad-sub">${a.meta}</div>
+      </div>
+      <div class="ad-right">
+        <div class="ad-roas">${a.roas}</div>
+        <span class="badge ${a.cls}">${a.tag}</span>
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+const BRAND_NAME = { mellin: '멜린 MELLIN', dearweather: '디어웨더 DEAR WEATHER', blaxer: '블랙서 BLAXER' };
+const lb = document.getElementById('lightbox');
+
+function openLightbox(idx) {
+  const a = renderedAds[idx];
+  if (!a || !IMG[a.name]) return;
+  document.getElementById('lbBrand').textContent = `${BRAND_NAME[a.brand] || ''} · ${a.tag}`;
+  document.getElementById('lbTitle').textContent = a.name;
+  document.getElementById('lbMeta').textContent = `${a.meta} · ROAS ${a.roas}`;
+  const sheet = SHEET[a.name];
+  document.getElementById('lbBody').innerHTML = `
+    <figure class="lb-fig">
+      <img class="lb-img" src="${IMG[a.name]}" alt="${a.name} 소재 이미지">
+      <figcaption class="lb-cap">${a.meta}</figcaption>
+    </figure>
+    ${sheet ? `<figure class="lb-fig">
+      <img class="lb-img" src="${sheet}" alt="${a.name} 캐러셀 전체 카드">
+      <figcaption class="lb-cap">캐러셀 전체 카드 (슬랙 원본)</figcaption>
+    </figure>` : ''}
+  `;
+  lb.classList.add('open');
+  lb.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('adList').addEventListener('click', e => {
+  const item = e.target.closest('.ad-item');
+  if (!item) return;
+  openLightbox(Number(item.dataset.idx));
+});
+document.getElementById('lbClose').addEventListener('click', closeLightbox);
+lb.addEventListener('click', e => {
+  if (e.target === lb || e.target.classList.contains('lb-body')) closeLightbox();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && lb.classList.contains('open')) closeLightbox();
+});
+
+document.getElementById('statusTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  currentStatus = btn.dataset.status;
+  document.querySelectorAll('#statusTabs .tab').forEach(t => t.classList.toggle('active', t === btn));
+  renderAds();
+});
+
+document.getElementById('brandTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  currentBrand = btn.dataset.brand;
+  document.querySelectorAll('#brandTabs .tab').forEach(t => t.classList.toggle('active', t === btn));
+  document.querySelectorAll('.brand-card').forEach(c => {
+    c.style.display = (currentBrand === 'all' || c.dataset.card === currentBrand) ? '' : 'none';
+  });
+  renderAds();
+});
+
+const slider = document.getElementById('budgetSlider');
+const savedBudget = localStorage.getItem('roas500_budget');
+if (savedBudget) slider.value = savedBudget;
+
+function renderSim() {
+  const b = Number(slider.value);
+  document.getElementById('budgetLabel').textContent = `${b.toLocaleString()}만 원`;
+  const tiers = [250, 350, 400, 500];
+  document.getElementById('simGrid').innerHTML = tiers.map(r => {
+    const rev = Math.round(b * r / 100);
+    const isTarget = r === 500;
+    return `
+      <div class="sim-cell ${isTarget ? 'target' : ''}">
+        <div class="kpi-label">ROAS ${r}%</div>
+        <div class="kpi-val">${rev.toLocaleString()}만 원</div>
+      </div>
+    `;
+  }).join('');
+}
+slider.addEventListener('input', () => {
+  localStorage.setItem('roas500_budget', slider.value);
+  renderSim();
+});
+
+function renderRules() {
+  const box = document.getElementById('ruleList');
+  box.innerHTML = RULES.map(r => {
+    const checked = localStorage.getItem(`roas500_${r.id}`) === '1';
+    return `
+      <label class="rule ${checked ? 'done' : ''}">
+        <input type="checkbox" data-id="${r.id}" ${checked ? 'checked' : ''}>
+        <div>
+          <div class="rule-text">${r.title}</div>
+          <div class="rule-desc">${r.desc}</div>
+        </div>
+      </label>
+    `;
+  }).join('');
+}
+document.getElementById('ruleList').addEventListener('change', e => {
+  const cb = e.target.closest('input[type="checkbox"]');
+  if (!cb) return;
+  localStorage.setItem(`roas500_${cb.dataset.id}`, cb.checked ? '1' : '0');
+  cb.closest('.rule').classList.toggle('done', cb.checked);
+});
+
+renderAds();
+renderSim();
+renderRules();
+</script>
+</body>
+</html>
