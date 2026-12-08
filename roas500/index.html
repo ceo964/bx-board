@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="googlebot" content="noindex, nofollow">
 <title>ROAS 500 현황판</title>
 <style>
   :root {
@@ -1092,6 +1090,10 @@
     <div class="rules" id="ruleList"></div>
   </div>
 
+  <div class="actions">
+    <a class="btn" href="prompt:ROAS 500 현황판 최신 메타 데이터로 업데이트해 줘.">최신 데이터로 현황판 업데이트</a>
+    <a class="btn secondary" href="prompt:ROAS 500 현황판 기준으로 멜린 신규 소재 3개 기획 잡아줘.">멜린 신규 소재 3개 기획</a>
+  </div>
 
   <div class="foot" id="foot"></div>
 </div>
@@ -1392,7 +1394,13 @@ function filteredAds() {
     if (state.status === 'off') return a.st !== 'active' && t.s > 0;
     return t.s > 0 || a.st === 'active';
   });
-  list.sort((x, y) => adAgg(y).s - adAgg(x).s || (y.v || 0) - (x.v || 0));
+  list.sort((x, y) => {
+    const tx = adAgg(x), ty = adAgg(y);
+    const rx = tx.s > 0 ? tx.v / tx.s : -1;
+    const ry = ty.s > 0 ? ty.v / ty.s : -1;
+    if (ry !== rx) return ry - rx;
+    return ty.s - tx.s || (ty.v || 0) - (tx.v || 0);
+  });
   return list;
 }
 
