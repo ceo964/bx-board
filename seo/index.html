@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SEO·GEO 실행안</title>
+<style>
+  :root{
+    --bg:#f6f5f2; --paper:#ffffff; --ink:#1a1a1a; --muted:#6b6b66;
+    --line:#e4e2dc; --line-soft:#efeee9;
+    --accent:#1f5eff; --accent-soft:#eef2ff; --accent-ink:#1646c4;
+    --warn:#b4530a; --warn-soft:#fdf3e8; --warn-line:#f0ddc6;
+    --ok:#2f7d4f; --ok-soft:#eaf3ed;
+    --bad:#c0392b;
+    --code:#f3f2ee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131313; --paper:#1c1c1c; --ink:#f0efec; --muted:#a3a29c;
+      --line:#2e2e2c; --line-soft:#262625;
+      --accent:#7ba0ff; --accent-soft:#1d2537; --accent-ink:#a8c0ff;
+      --warn:#ffb374; --warn-soft:#2a2119; --warn-line:#3a2c1d;
+      --ok:#86d3a2; --ok-soft:#18251d;
+      --bad:#ff9184;
+      --code:#242422;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    font-size:16px; line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    padding:0 18px calc(52px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:660px;margin:0 auto}
+  b,strong{font-weight:700}
+  code{
+    font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;
+    font-size:.85em;background:var(--code);padding:1px 5px;border-radius:4px;
+    word-break:break-all;
+  }
+
+  /* ── header ── */
+  header{padding:38px 0 26px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  h1{
+    font-family:Hahmlet,Georgia,serif; font-weight:700;
+    font-size:32px; line-height:1.3; letter-spacing:-.02em; margin:0 0 15px;
+  }
+  .lead{font-size:15.5px;line-height:1.78;margin:0 0 16px;color:var(--ink)}
+  .meta{font-size:12.5px;color:var(--muted);margin:0;line-height:1.65}
+  .meta b{color:var(--ink);font-weight:600}
+
+  /* ── sections ── */
+  section{padding:32px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  .num{
+    font-family:Bodoni Moda,Georgia,serif;font-size:12.5px;letter-spacing:.12em;
+    color:var(--accent);font-weight:600;display:block;margin-bottom:7px;
+  }
+  h2{
+    font-family:Hahmlet,Georgia,serif;font-weight:700;font-size:22px;
+    line-height:1.45;margin:0 0 8px;letter-spacing:-.01em;
+  }
+  .sub{color:var(--muted);font-size:14.5px;margin:0 0 20px;line-height:1.7}
+  h3.sh{font-size:16px;font-weight:700;margin:26px 0 10px;line-height:1.5}
+  h3.sh:first-of-type{margin-top:0}
+  p{margin:0 0 14px}
+  p:last-child{margin-bottom:0}
+
+  /* ── 사용법 ── */
+  .howto{list-style:none;padding:0;margin:0 0 18px;counter-reset:h}
+  .howto li{
+    position:relative;padding-left:30px;margin-bottom:10px;
+    font-size:14.8px;line-height:1.72;
+  }
+  .howto li:last-child{margin-bottom:0}
+  .howto li::before{
+    counter-increment:h;content:counter(h);
+    position:absolute;left:0;top:3px;
+    width:20px;height:20px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent);
+    font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .quick{background:var(--ok-soft);border-radius:16px;padding:16px 18px}
+  .quick .t{font-size:13px;font-weight:700;color:var(--ok);margin:0 0 8px;letter-spacing:.02em}
+  .quick ul{list-style:none;padding:0;margin:0}
+  .quick li{font-size:14px;line-height:1.65;padding:5px 0;display:flex;gap:8px}
+  .quick li b{font-weight:600}
+  .quick li em{font-style:normal;color:var(--ok);font-weight:700;font-size:12.5px;flex:0 0 auto;padding-top:1px}
+
+  /* ── 용어 ── */
+  .gloss{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:6px 18px}
+  .gloss dl{margin:0}
+  .gloss dt{
+    font-size:13px;font-weight:700;margin:16px 0 3px;
+    display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;
+  }
+  .gloss dt:first-child{margin-top:14px}
+  .gloss dt .en{
+    font-family:JetBrains Mono,ui-monospace,monospace;font-size:11.5px;
+    color:var(--accent);font-weight:600;letter-spacing:0;
+  }
+  .gloss dd{margin:0 0 16px;font-size:14.2px;line-height:1.7;color:var(--ink)}
+  .gloss dd span.what{display:block;color:var(--muted);font-size:13.4px;line-height:1.62;margin-top:3px}
+  .gloss dd .why{display:block;margin-top:5px;font-size:13.4px;line-height:1.62}
+  .gloss dd .why b{color:var(--accent-ink)}
+
+  /* ── SEO / GEO ── */
+  .vs{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:540px){.vs{grid-template-columns:1fr 1fr}}
+  .vs .box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .vs .box b{display:block;font-size:14.5px;margin-bottom:5px}
+  .vs .box span{font-size:14px;color:var(--muted);line-height:1.7}
+  .vs .box.hi{background:var(--accent-soft);border-color:transparent}
+  .vs .box.hi b{color:var(--accent)}
+  .vs .box.hi span{color:var(--ink)}
+
+  /* ── 브랜드 카드 ── */
+  .brand{
+    background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    padding:22px 20px 20px;margin-bottom:18px;
+  }
+  .brand-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .mark{
+    flex:0 0 auto;width:38px;height:38px;border-radius:11px;
+    background:var(--accent-soft);color:var(--accent);
+    font-family:Hahmlet,Georgia,serif;font-weight:700;font-size:19px;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+  }
+  .brand-id{flex:1;min-width:0}
+  .brand-name{font-family:Hahmlet,Georgia,serif;font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+  .brand-name small{font-family:Pretendard,sans-serif;font-size:11.5px;color:var(--muted);font-weight:400;margin-left:6px;letter-spacing:.02em}
+  .brand-line{font-size:13.5px;color:var(--muted);margin:4px 0 0;line-height:1.6}
+  .prog{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:11.8px;color:var(--muted)}
+  .prog .bar{flex:1;max-width:150px;height:4px;border-radius:2px;background:var(--line-soft);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:2px;transition:width .25s}
+  .prog b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+  .diag{background:var(--warn-soft);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .diag .row{display:flex;gap:9px;font-size:14px;line-height:1.68}
+  .diag .row + .row{margin-top:9px;padding-top:9px;border-top:1px solid var(--warn-line)}
+  .diag .k{
+    flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.08em;
+    color:var(--warn);padding-top:3px;width:42px;
+  }
+  .diag .v{flex:1;min-width:0}
+  .guess{
+    display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.02em;
+    color:var(--warn);border:1px solid currentColor;border-radius:4px;
+    padding:0 4px;margin-left:3px;vertical-align:1px;
+  }
+
+  /* ── 할 일 카드 ── */
+  .task{border-top:1px solid var(--line-soft);padding:16px 0 2px}
+  .task:first-of-type{border-top:0;padding-top:2px}
+  .task-h{display:flex;gap:9px;align-items:flex-start}
+  .task-h .n{
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;
+    background:var(--accent);color:#fff;
+    font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    margin-top:3px;
+  }
+  @media (prefers-color-scheme: dark){.task-h .n{color:#111}}
+  .task-h h4{flex:1;min-width:0;font-size:15.5px;font-weight:700;line-height:1.55;margin:0;letter-spacing:-.005em}
+  .task-h .t{
+    font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;
+    border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:4px;
+    vertical-align:1.5px;
+  }
+  .ck{
+    all:unset;box-sizing:border-box;cursor:pointer;
+    flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+    border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;
+    margin-top:1px;-webkit-tap-highlight-color:transparent;
+  }
+  .ck svg{width:15px;height:15px;fill:none;stroke:var(--muted);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.4;transition:.15s}
+  .ck.on{background:var(--ok);border-color:var(--ok)}
+  .ck.on svg{stroke:var(--paper);opacity:1}
+  .task.done .task-h h4{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+  .task.done .f,.task.done .paste,.task.done .tip{opacity:.62}
+
+  .f{display:flex;gap:10px;margin:9px 0 0 30px;font-size:14.2px;line-height:1.68}
+  .f .fk{
+    flex:0 0 40px;font-size:10.5px;font-weight:700;letter-spacing:.06em;
+    color:var(--muted);padding-top:3px;
+  }
+  .f .fv{flex:1;min-width:0}
+  @media (max-width:400px){
+    .f{margin-left:0;flex-direction:column;gap:1px}
+    .f .fk{flex:none;padding-top:0}
+  }
+  .path{
+    display:inline;font-family:JetBrains Mono,ui-monospace,monospace;
+    font-size:12px;line-height:1.6;background:var(--code);
+    padding:2px 6px;border-radius:5px;word-break:keep-all;
+  }
+  .f ol{margin:0;padding-left:17px}
+  .f ol li{margin-bottom:5px}
+  .f ol li:last-child{margin-bottom:0}
+  .f ul{margin:0;padding-left:16px}
+  .f ul li{margin-bottom:4px}
+
+  /* ── 진행 상태 배지 ── */
+  .st{
+    display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;
+    letter-spacing:-.01em;border-radius:999px;padding:1px 7px;margin-left:5px;
+    vertical-align:1.5px;white-space:nowrap;
+  }
+  .st.done{background:var(--ok-soft);color:var(--ok)}
+  .st.mid{background:var(--warn-soft);color:var(--warn)}
+  .st.wait{background:var(--accent-soft);color:var(--accent)}
+  .st.note{background:var(--line-soft);color:var(--muted)}
+
+  /* ── 붙여넣기 블록 ── */
+  .paste{
+    margin:11px 0 0 30px;background:var(--accent-soft);
+    border:1px dashed var(--accent);border-radius:12px;padding:12px 14px;
+  }
+  @media (max-width:400px){.paste{margin-left:0}}
+  .paste .pl{
+    display:flex;justify-content:space-between;gap:8px;align-items:baseline;
+    font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--accent);
+    margin-bottom:7px;
+  }
+  .paste .pl em{font-style:normal;font-weight:500;letter-spacing:0;font-size:10.5px;color:var(--muted)}
+  .paste-txt{
+    margin:0;font-size:14px;line-height:1.72;color:var(--ink);
+    -webkit-user-select:all;user-select:all;white-space:pre-wrap;
+    overflow-wrap:anywhere;
+  }
+  .paste-txt.mono{font-family:JetBrains Mono,ui-monospace,monospace;font-size:12.2px;line-height:1.7}
+  .paste-txt + .paste-txt{margin-top:12px;padding-top:12px;border-top:1px dashed var(--accent)}
+  .tip{font-size:12.8px;color:var(--muted);line-height:1.65;margin:9px 0 0 30px}
+  @media (max-width:400px){.tip{margin-left:0}}
+  .tip b{color:var(--ink);font-weight:600}
+  .note-line{font-size:12.8px;color:var(--muted);line-height:1.65;margin:12px 0 0}
+
+  /* ── GEO ── */
+  .qs{width:100%;border-collapse:collapse;font-size:13.8px;margin:0 0 6px}
+  .qs th{
+    text-align:left;font-size:11px;letter-spacing:.06em;color:var(--muted);
+    font-weight:700;padding:0 8px 7px 0;border-bottom:1px solid var(--line);
+  }
+  .qs td{padding:10px 8px 10px 0;border-bottom:1px solid var(--line-soft);vertical-align:top;line-height:1.6}
+  .qs td:first-child{width:74px;font-weight:600;font-size:13px;color:var(--accent)}
+  .qs td:last-child{padding-right:0}
+  .qs tr:last-child td{border-bottom:0}
+
+  .gstep{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;margin-bottom:11px;
+  }
+  .gstep .gt{display:flex;gap:9px;align-items:baseline;margin-bottom:6px}
+  .gstep .gt span{
+    flex:0 0 auto;font-family:Bodoni Moda,Georgia,serif;font-size:12.5px;
+    color:var(--accent);font-weight:600;letter-spacing:.06em;
+  }
+  .gstep .gt b{font-size:15px;font-weight:700;line-height:1.5}
+  .gstep p{font-size:14px;line-height:1.72;margin:0 0 10px}
+  .gstep p:last-child{margin-bottom:0}
+  .gstep .paste{margin-left:0}
+  .gstep ul{margin:0 0 10px;padding-left:17px;font-size:14px;line-height:1.7}
+  .gstep ul:last-child{margin-bottom:0}
+  .gstep ul li{margin-bottom:5px}
+
+  /* ── 점검표 ── */
+  .audit{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:4px 12px 14px;margin-top:4px}
+  .audit-head,.audit-row{display:grid;grid-template-columns:66px repeat(3,minmax(0,1fr));column-gap:7px;align-items:start}
+  .audit-head{padding:13px 0 9px;border-bottom:1px solid var(--line)}
+  .audit-head span{font-size:11.5px;font-weight:600;color:var(--muted)}
+  .audit-head span:not(:first-child){text-align:center;color:var(--ink);font-size:12.5px}
+  .audit-row{padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .audit-row:last-child{border-bottom:0;padding-bottom:4px}
+  .audit-row .k{font-size:12px;color:var(--muted);line-height:1.45;padding-top:1px;word-break:keep-all}
+  .audit-row .v{font-size:12.4px;line-height:1.5;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+  .audit-row em{font-style:normal;display:block;font-size:12.5px;line-height:1.2;margin-bottom:1px}
+  .v.good em{color:var(--ok)} .v.mid em{color:var(--warn)}
+  .v.bad em{color:var(--bad)} .v.unk em{color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:11.3px;color:var(--muted)}
+  .legend em{font-style:normal;margin-right:3px;font-size:12px}
+  .legend .g{color:var(--ok)} .legend .m{color:var(--warn)} .legend .b{color:var(--bad)}
+
+  /* ── 공통 / 구분 ── */
+  .common{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+  .common li{list-style:none;font-size:14px;line-height:1.68;padding:13px 0;border-top:1px solid var(--line-soft)}
+  .common ul{margin:0;padding:0}
+  .common li:first-child{border-top:0}
+  .common li b{font-weight:700}
+  .common li span{display:block;color:var(--muted);font-size:13px;line-height:1.62;margin-top:3px}
+
+  .split{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:560px){.split{grid-template-columns:1fr 1fr}}
+  .split .box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .split .box b.h{display:block;font-size:14px;margin-bottom:2px}
+  .split .box b.h.set{color:var(--ok)}
+  .split .box b.h.skin{color:var(--warn)}
+  .split .box .cap{display:block;font-size:11.8px;color:var(--muted);margin-bottom:9px}
+  .split ul{list-style:none;padding:0;margin:0}
+  .split li{font-size:13.2px;line-height:1.6;padding:9px 0;border-top:1px solid var(--line-soft)}
+  .split li:first-child{border-top:0;padding-top:0}
+  .split li strong{display:block;font-weight:600}
+  .split li span{color:var(--muted);font-size:12.4px;line-height:1.55;display:block}
+
+  /* ── 일정 ── */
+  .timeline{width:100%;border-collapse:collapse;font-size:14.2px}
+  .timeline td{padding:12px 0;border-top:1px solid var(--line);vertical-align:top;line-height:1.62}
+  .timeline tr:first-child td{border-top:0}
+  .timeline td:first-child{color:var(--ink);font-size:12.8px;font-weight:600;white-space:nowrap;padding-right:14px;width:40%}
+  .timeline td:first-child span{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+
+  /* ── 회의 ── */
+  .callout{background:var(--warn-soft);border-radius:16px;padding:18px 20px}
+  .callout .t{font-weight:700;font-size:14.5px;color:var(--warn);margin-bottom:10px}
+  .callout ol{margin:0;padding-left:19px}
+  .callout li{margin-bottom:9px;font-size:14.5px;line-height:1.7}
+  .callout li:last-child{margin-bottom:0}
+
+  footer{padding:28px 0 0;color:var(--muted);font-size:12.5px;line-height:1.72}
+  .ask{
+    display:inline-block;font-size:13.5px;font-weight:600;color:var(--accent);
+    text-decoration:none;border:1px solid var(--accent);border-radius:999px;
+    padding:9px 16px;
+  }
+
+  @media (min-width:720px){
+    h1{font-size:38px}
+    .brand{padding:26px 26px 22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">블랑코어 3브랜드 · 2026년 12월</p>
+  <h1>SEO·GEO<br>실행 지시서</h1>
+  <p class="lead">읽으면서 그대로 따라 할 수 있게 썼습니다. 전문 용어는 나오는 자리에서 풀었고, 카페24에서 <b>어디를 눌러 무엇을 붙여넣을지</b>까지 적었습니다. 막히면 붙여넣을 문의 문구도 준비해 뒀습니다.</p>
+  <p class="meta">점검 <b>2026-12-07</b> 공개 페이지 · <b>2026-12-08 07:10</b> 카페24 관리자에서 직접 확인·수정 반영</p>
+</header>
+
+<section>
+  <span class="num">진행 현황 · 2026-12-08 07:10</span>
+  <h2>지금 어디까지 했나</h2>
+  <p class="sub">카페24 관리자에 직접 들어가 저장하고, 공개 페이지에서 다시 확인한 것만 적었습니다. 상품명은 하나도 바꾸지 않았고 검색엔진 설정(제목·설명·노출)만 손댔습니다.</p>
+  <div class="common">
+    <ul>
+      <li><b>1번 과제 · 상품 이미지 alt 일괄 <em class="st done">✅ 3개 몰 전부 완료</em></b>
+        <span>멜린 <code>[PRODUCT_NAME] - 멜린 Mellin</code> · 디어웨더 <code>[PRODUCT_NAME] - 디어웨더 DEAR WEATHER</code> · 블랙서 <code>[PRODUCT_NAME] - BLAXER 블랙서</code> 저장 후 공개 상품 페이지에서 실제 <code>alt</code>가 찍히는 것 확인. 상품 상세의 작은 썸네일은 스킨이 <code>alt=""</code>로 고정하고 있어 스킨 수정 없이는 닿지 않습니다.</span></li>
+      <li><b>블랙서 <em class="st done">✅ 상품 27개 SEO 전부 완료</em></b>
+        <span>상품 27개(A002·A003·A005·A008·A011·A012·A017·A018·A019·A020 전 색상)에 상품마다 다른 한글 설명 태그·키워드·이미지 alt를 넣고 저장. 공개 페이지 5개 표본에서 설명·alt 반영 확인. 상품명·가격·상세 본문은 그대로입니다.<br><b>빈 분류 27개 <code>noindex</code>도 완료</b> — LOUNGE WEAR·HOME WEAR·Cream·SEASON OFF·NEW IN·MOST LOVED·ACCESSORY와 복제된 outer/top/bottom/dress/set-up까지 27개 전부, 공개 페이지에서 <code>&lt;meta name="robots" content="noindex"&gt;</code> 확인. 상품이 있는 SHOP·NEW·CLASSIC·STATEMENT 4개는 그대로 색인됩니다.</span></li>
+      <li><b>멜린 <em class="st wait">⏳ 카페24 답변 대기</em></b>
+        <span>선호 URL ON, 전체 상품 <b>410개(진열 279개)</b> 확인, 사이트맵 상품 주소 404 재현·캡처 후 1:1 문의 <b>#583969</b> 접수. TEST·개인-결제창·개인결제창 <b>noindex 확인</b>. 베스트 상품(CLOUD·HG36 등) 메타 설명은 이미 채워져 있어 그대로 뒀습니다.</span></li>
+      <li><b>GEO 기술 세팅 <em class="st done">✅ 점검 완료 · 고칠 것 없음</em></b>
+        <span><b>AI 크롤러</b>: 세 몰 <code>robots.txt</code> 모두 <code>User-agent: *</code> + <code>Allow: /</code>라 GPTBot·OAI-SearchBot·ChatGPT-User·PerplexityBot·ClaudeBot·Yeti가 막혀 있지 않습니다(멜린·디어웨더는 기존 <code>Disallow</code> 보호 규칙 유지). <b>구조화 데이터</b>: 세 몰 상품 상세에 <code>Product</code>(디어웨더는 <code>ProductGroup</code>) + <code>Organization</code> JSON-LD가 이미 출력되고 브랜드·가격·재고가 들어 있습니다. <b>llms.txt</b>: 세 몰 모두 <code>/llms.txt</code>가 200으로 열리지만 카페24가 자동 제공하는 <b>공통 안내문</b>이라 우리 브랜드 소개는 없습니다(브랜드별 llms.txt는 루트 파일 업로드/FTP 권한이 필요해 미적용).</span></li>
+    </ul>
+  </div>
+  <p class="note-line">팀방 공유는 <b>09:45 예약</b>대로 <code>#1-블랑코어-업무</code>에 올라갑니다. 카페24 답변이 오면 멜린 카드 3번에 결과를 붙이고 301 처리 여부를 확정합니다.</p>
+</section>
+
+<section>
+  <span class="num">읽는 법</span>
+  <h2>이 문서 쓰는 법</h2>
+  <p class="sub">회의 자료로 읽고 끝내는 문서가 아닙니다. 그 자리에서 손으로 따라 하는 문서입니다.</p>
+  <ol class="howto">
+    <li>아래 <b>브랜드 카드</b>에서 내가 맡은 브랜드를 펼칩니다. 멜린 → 블랙서 → 디어웨더 순서입니다.</li>
+    <li>카드마다 <b>① 어디서 ② 어떻게 ③ 붙여넣을 문구</b> 순서로 되어 있습니다. 순서대로 하면 됩니다.</li>
+    <li>끝낸 일은 제목 오른쪽 <b>동그라미</b>를 누릅니다. 카드 위 진행률이 채워지고, 누가 어디까지 했는지 한눈에 보입니다.</li>
+  </ol>
+  <div class="quick">
+    <p class="t">하루가 먼저 끝낸 것 (2026-12-08)</p>
+    <ul>
+      <li><em>완료</em><span><b>블랙서</b> 공통 태그·robots·사이트맵 → 카드 1·5번</span></li>
+      <li><em>완료</em><span><b>디어웨더</b> 대표 도메인·SEO 기본값 → 카드 1·3번</span></li>
+      <li><em>접수</em><span><b>멜린</b> 사이트맵 404 문의 #583969 → 카드 3번 (답변 대기)</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <span class="num">용어</span>
+  <h2>모르는 단어 8개만 짚고 시작</h2>
+  <p class="sub">아래 카드에 이 단어들이 계속 나옵니다. 여기만 읽으면 나머지는 다 읽힙니다.</p>
+  <div class="gloss">
+    <dl>
+      <dt><span class="en">title</span> 제목 태그</dt>
+      <dd>네이버·구글 검색 결과에서 <b>파란 제목</b>으로 보이는 문장.
+        <span class="what">지금은 상품명만 그대로 나옵니다.</span>
+        <span class="why"><b>고치면</b> “겨울 출근룩 코트”처럼 손님이 실제로 치는 말로 앞자리를 채워 클릭이 늘어납니다.</span>
+      </dd>
+
+      <dt><span class="en">meta description</span> 설명 태그</dt>
+      <dd>제목 밑에 뜨는 <b>두 줄짜리 요약</b>.
+        <span class="what">검색엔진과 AI가 “이 상품이 뭔지” 판단하는 첫 문장입니다. 비어 있으면 엉뚱한 본문을 갖다 씁니다.</span>
+        <span class="why"><b>고치면</b> 검색 결과에서 우리가 말하고 싶은 문장이 그대로 보이고, AI도 상품을 정확히 이해합니다.</span>
+      </dd>
+
+      <dt><span class="en">canonical</span> 대표 주소</dt>
+      <dd>“이 페이지의 진짜 주인은 이 주소”라고 검색엔진에 알려주는 표시.
+        <span class="what">같은 상품이 여러 주소로 열릴 때 순위가 쪼개지지 않게 묶어 줍니다.</span>
+        <span class="why"><b>남의 도메인</b>이 적혀 있으면, 우리가 쌓은 성과를 남의 사이트에 넘겨주는 셈입니다.</span>
+      </dd>
+
+      <dt><span class="en">sitemap.xml</span> 사이트맵</dt>
+      <dd>검색엔진에 주는 <b>상품 주소 목록표</b>.
+        <span class="what">검색엔진은 이 표를 보고 우리 상품을 찾아갑니다.</span>
+        <span class="why"><b>표에 적힌 주소가 404(없는 페이지)</b>면, 검색엔진은 와 봤다가 빈손으로 돌아갑니다.</span>
+      </dd>
+
+      <dt><span class="en">JSON-LD</span> 구조화 데이터</dt>
+      <dd>가격·재고·리뷰를 <b>기계가 읽는 표</b>로 적어 둔 것.
+        <span class="what">사람 눈에는 안 보입니다.</span>
+        <span class="why"><b>있으면</b> 검색 결과에 가격·별점이 같이 뜨고, AI가 “이 상품 얼마인지” 바로 인용합니다.</span>
+      </dd>
+
+      <dt><span class="en">OG 태그</span> 공유 미리보기</dt>
+      <dd>카톡·인스타로 링크를 보냈을 때 뜨는 <b>제목·사진·한 줄</b>.
+        <span class="why"><b>비어 있으면</b> 링크가 회색 글자만 덩그러니 뜹니다.</span>
+      </dd>
+
+      <dt><span class="en">robots.txt · llms.txt</span> 출입 명단 · AI 소개서</dt>
+      <dd><b>robots.txt</b>는 검색로봇 출입 명단, <b>llms.txt</b>는 ChatGPT 같은 AI에게 주는 우리 사이트 소개서입니다.
+        <span class="why"><b>둘 다 카페24 관리자에서 글자만 고치면</b> 됩니다(2주차 항목).</span>
+      </dd>
+
+      <dt><span class="en">GEO</span> AI 답변 안에 들어가기</dt>
+      <dd>검색 결과 <b>목록</b>이 아니라, AI가 만든 <b>답변 문장 안</b>에 우리 브랜드가 근거로 들어가는 것.
+        <span class="what">SEO가 “링크를 눌러 오게 하는 일”이라면, GEO는 “AI가 우리를 추천하게 하는 일”입니다.</span>
+      </dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <span class="num">개념</span>
+  <h2>둘은 따로 가지 않습니다</h2>
+  <div class="vs">
+    <div class="box">
+      <b>SEO · 검색엔진 최적화</b>
+      <span>네이버·구글에서 손님이 검색했을 때 우리 페이지가 위에 뜨는 것.<br>목표는 <b>클릭</b>.</span>
+    </div>
+    <div class="box hi">
+      <b>GEO · AI 검색 최적화</b>
+      <span>ChatGPT·퍼플렉시티·제미나이가 답을 만들 때 우리 브랜드를 인용하고 추천하는 것. AEO·LLMO라고도 합니다.<br>목표는 <b>답변 안에 등장</b>.</span>
+    </div>
+  </div>
+  <p class="note-line">AI는 결국 우리 사이트를 읽고 판단합니다. 사이트가 정리되지 않은 상태에서 GEO만 하면 인용할 재료가 없습니다. 그래서 <b>이번 주에 SEO, 2주차부터 GEO</b> 순서입니다.</p>
+</section>
+
+<section>
+  <span class="num">실행 1 · 이번 주 (12/8~12/14)</span>
+  <h2>브랜드별로 이렇게 고칩니다</h2>
+  <p class="sub">세 장입니다. 카드마다 “지금 상태 → 할 일 → 붙여넣을 문구” 순서. 한 카드에 반나절이면 끝납니다.</p>
+
+  <!-- ══════════ 멜린 ══════════ -->
+  <article class="brand">
+    <div class="brand-top">
+      <div class="mark">M</div>
+      <div class="brand-id">
+        <div class="brand-name">멜린 <small>mellin.kr</small></div>
+        <p class="brand-line">세 곳 중 태그가 가장 잘 갖춰져 있습니다. 딱 한 군데가 새고 있습니다.</p>
+      </div>
+    </div>
+    <div class="prog" data-b="mellin">
+      <span class="bar"><i></i></span><b>0/5</b><span>완료</span>
+    </div>
+
+    <div class="diag" style="margin-top:16px">
+      <div class="row"><span class="k">문제</span><span class="v">사이트맵에 실린 상품 주소 <b>226개가 전부 “페이지 없음(404)”</b>. 검색엔진이 우리 상품을 찾아왔다가 빈 화면만 보고 돌아갑니다.</span></div>
+      <div class="row"><span class="k">고치면</span><span class="v">226개 상품이 검색에 잡히기 시작합니다. 광고비 없이 들어오는 손님이 생기는 자리입니다.</span></div>
+      <div class="row"><span class="k">한 줄</span><span class="v">주소 문제라 <b>카페24에 물어보는 게 제일 빠릅니다.</b> 문의 문구는 3번에 그대로 있습니다.</span></div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">1</span>
+        <h4>실제 상품 수부터 확인 <span class="t">10분</span><em class="st done">✅ 410개 · 진열 279개</em></h4>
+        <button class="ck" data-k="me1" data-b="mellin" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">상품관리 &gt; 상품목록</span> 맨 아래 “총 상품 수”</span></div>
+      <div class="f"><span class="fk">왜</span><span class="fv">226개면 사이트맵 숫자는 맞고 <b>주소만</b> 잘못된 것. 226개보다 적으면 사이트맵에 <b>이미 지운 상품</b>이 남아 있는 것. 대응이 달라집니다.</span></div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">2</span>
+        <h4>404를 직접 한 번 재현 <span class="t">5분</span><em class="st done">✅ 캡처 완료</em></h4>
+        <button class="ck" data-k="me2" data-b="mellin" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv">휴대폰 시크릿 창에 <span class="path">mellin.kr/sitemap.xml</span> 주소를 붙여넣기</span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv"><ol>
+        <li>화면에 뜬 상품 주소 하나를 눌러 봅니다.</li>
+        <li>“페이지를 찾을 수 없습니다”가 뜨면 확정 → <b>오류 화면 스크린샷</b>을 찍어 둡니다.</li>
+        <li>같은 상품을 사이트에서 눌러 들어가 보면 <code>detail.html?product_no=</code> 주소로는 열립니다. 이 주소도 같이 적어 둡니다.</li>
+      </ol></span></div>
+      <p class="tip">스크린샷은 3번 문의에 첨부합니다. 이게 있으면 카페24 답이 빨라집니다.</p>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">3</span>
+        <h4>카페24에 이 문구 그대로 문의 <span class="t">5분</span><em class="st wait">⏳ 접수 #583969</em></h4>
+        <button class="ck" data-k="me3" data-b="mellin" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv">카페24 관리자 <span class="path">1:1 문의</span> 또는 고객센터 <b>1588-3284</b></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv">아래 문구를 복사해 붙여넣고, <b>[ ] 두 곳만</b> 우리 상황으로 바꿉니다. 스크린샷 첨부.</span></div>
+      <div class="paste">
+        <div class="pl"><span>붙여넣기</span><em>탭하면 전체 선택</em></div>
+        <p class="paste-txt">안녕하세요. 멜린(mellin.kr) 운영자입니다.
+
+사이트맵(mellin.kr/sitemap.xml)에 등록된 상품 주소 226개가 모두 404로 뜹니다.
+예: [404 나는 주소 하나]
+같은 상품이 /product/detail.html?product_no=[상품번호] 주소로는 정상으로 열립니다.
+
+1) 사이트맵 주소와 실제 상품 주소가 왜 다른지
+2) 사이트맵 주소를 실제 상품 주소로 301 리다이렉트할 수 있는지
+3) 제가 관리자에서 직접 고칠 수 있는 설정이 있는지 (쉬운 URL, 화면 경로 설정 등)
+확인 부탁드립니다. 오류 화면 스크린샷 첨부했습니다.</p>
+      </div>
+      <p class="tip"><b>301 리다이렉트</b>는 “이 주소는 저 주소로 영구히 옮겼습니다”라고 검색엔진에 알리는 표지판입니다. 이게 없으면 예전 주소로 쌓인 검색 성과가 그냥 사라집니다.</p>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">4</span>
+        <h4>상품 상세에만 빠진 대표 주소 켜기 <span class="t">10분</span><em class="st done">✅ 선호 URL 사용함</em></h4>
+        <button class="ck" data-k="me4" data-b="mellin" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">쇼핑몰 설정 &gt; 기본 설정 &gt; 쇼핑몰 정보 &gt; 검색엔진 최적화(SEO) &gt; SEO 태그 변수 활용 &gt; 선호 URL 사용</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv">값이 <b>“사용함”</b>인지 확인합니다. 사용함인데도 상품 상세에만 안 나온다면 그것도 3번 문의에 한 줄 덧붙이세요.</span></div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">5</span>
+        <h4>사이트맵에서 쓸모없는 분류 빼기 <span class="t">20분</span><em class="st mid">🔎 점검 · 분류 공유 구조</em></h4>
+        <button class="ck" data-k="me5" data-b="mellin" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">상품관리 &gt; 상품분류 관리</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv"><ul>
+        <li><b>test</b>·숫자로만 된 분류·중복 분류를 찾아 <b>“진열 안 함”</b>으로 바꿉니다.</li>
+        <li>robots에서 이미 막아 둔 <b>개인-결제창</b> 분류가 사이트맵에는 남아 있는 모순도 같이 정리합니다.</li>
+      </ul></span></div>
+      <p class="tip">삭제보다 <b>진열 안 함</b>이 안전합니다. 나중에 되돌릴 수 있습니다.</p>
+    </div>
+
+    <h3 class="sh">멜린 상품 문구 — 복사해서 그대로</h3>
+    <p class="note-line">상품명이 영문(<code>HUSH OVERLAY PANTS SKIRT</code>)이라 <b>한글 검색어가 비어 있습니다.</b> 상품명은 그대로 두고, 아래처럼 <b>설명에 한글 검색어</b>를 넣는 게 가장 빠릅니다. 상품 수정 화면의 <span class="path">검색엔진 최적화(SEO)</span> 탭에 넣습니다.</p>
+
+    <div class="paste" style="margin-left:0">
+      <div class="pl"><span>제목(Title)</span><em>탭하면 전체 선택</em></div>
+      <p class="paste-txt">허쉬 오버레이 팬츠 스커트 | 팬츠 위에 레이어드하는 스커트 | 멜린</p>
+      <div class="pl" style="margin-top:12px">설명(Description)</div>
+      <p class="paste-txt">팬츠 위에 겹쳐 입는 오버레이 스커트. 출근룩과 데일리룩에 레이어드로 입기 좋습니다. 차콜·파우더블루 컬러로 만나보세요. | 멜린</p>
+    </div>
+
+    <div class="paste" style="margin-left:0">
+      <div class="pl"><span>제목(Title)</span><em>탭하면 전체 선택</em></div>
+      <p class="paste-txt">슬립 리브 캐미솔 탑 | 여성 잠옷 상의·홈웨어 | 멜린</p>
+      <div class="pl" style="margin-top:12px">설명(Description)</div>
+      <p class="paste-txt">잠잘 때 입기 좋은 리브 캐미솔 탑. 여성 잠옷·홈웨어로 단독으로도, 세트로도 입습니다. 편안한 소재와 슬림한 핏. | 멜린</p>
+    </div>
+
+    <p class="tip"><b>컬러·사이즈·소재는 상품 페이지의 실제 값으로 바꿔 넣으세요.</b> 가격은 검색 결과에 자동으로 같이 뜨니 설명에 안 써도 됩니다(안 쓰는 편이 좋습니다 — 값이 바뀌면 틀린 문장이 됩니다).</p>
+  </article>
+
+  <!-- ══════════ 블랙서 ══════════ -->
+  <article class="brand">
+    <div class="brand-top">
+      <div class="mark">B</div>
+      <div class="brand-id">
+        <div class="brand-name">블랙서 <small>blaxer.kr</small></div>
+        <p class="brand-line">“블랙서 벨트”로는 구글 1위인데, “여자 가죽벨트”로는 안 나옵니다. 27개라 오늘 안에 끝납니다.</p>
+      </div>
+    </div>
+    <div class="prog" data-b="blaxer">
+      <span class="bar"><i></i></span><b>0/5</b><span>완료</span>
+    </div>
+
+    <div class="diag" style="margin-top:16px">
+      <div class="row"><span class="k">문제</span><span class="v">상품·분류 <b>설명 태그가 전부 비어 있습니다.</b> 게다가 상품명이 영문뿐(<code>A002 BASIC ANTIQUE ROUND BELT</code>)이라, 손님이 치는 <b>“여자 가죽벨트”라는 한글 검색어가 어디에도 없습니다.</b></span></div>
+      <div class="row"><span class="k">고치면</span><span class="v">브랜드를 모르는 손님이 “가죽벨트”로 검색해도 우리 상품이 후보에 들어옵니다.</span></div>
+      <div class="row"><span class="k">한 줄</span><span class="v">설명 태그 27개 = <b>한 사람이 두 시간</b>이면 끝나는 양입니다. 12/18 런칭 전에 끝냅시다.</span></div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">1</span>
+        <h4>사이트 전체 태그 먼저 <span class="t">5분</span><em class="st done">✅ 반영 확인</em></h4>
+        <button class="ck" data-k="bl1" data-b="blaxer" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">쇼핑몰 설정 &gt; 기본 설정 &gt; 쇼핑몰 정보 &gt; 검색엔진 최적화(SEO) &gt; 공통 페이지 SEO 태그</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv">“쇼핑몰 이름”과 “쇼핑몰 안내” 두 칸에 아래 문구를 넣고 저장합니다. 옆 미리보기로 확인.</span></div>
+      <div class="paste">
+        <div class="pl"><span>쇼핑몰 이름 (Title)</span><em>탭하면 전체 선택</em></div>
+        <p class="paste-txt">블랙서 BLAXER | 여성 가죽벨트·벨트 액세서리</p>
+        <div class="pl" style="margin-top:12px">쇼핑몰 안내 (Description)</div>
+        <p class="paste-txt">허리선 하나로 달라지는 실루엣. 블랙서는 원피스·슬랙스·트렌치에 매는 여성 가죽벨트를 만드는 브랜드입니다. 얇은 슬림 벨트부터 클래식한 버클까지. | 블랙서</p>
+      </div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">2</span>
+        <h4>상품 27개 설명 채우기 (오늘의 본체) <span class="t">2시간</span><em class="st done">✅ 27개 전부 완료</em></h4>
+        <button class="ck" data-k="bl2" data-b="blaxer" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">상품관리 &gt; 상품목록 &gt; 상품명 클릭 &gt; 검색엔진 최적화(SEO) 탭</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv"><ol>
+        <li>판매 1~5등 상품부터 <b>5개만</b> 먼저 합니다(제목 + 설명).</li>
+        <li>나머지는 <b>같은 형식</b>으로 복사해 숫자·컬러만 바꿉니다.</li>
+        <li>제목에 <code>[PRODUCT_NAME]</code>을 쓰면 상품명이 자동으로 들어갑니다. 27개를 한 번에 돌릴 때 편합니다.</li>
+      </ol></span></div>
+      <div class="paste">
+        <div class="pl"><span>A008 브레이디드 레더 벨트</span><em>탭하면 전체 선택</em></div>
+        <p class="paste-txt">A008 꼬임 가죽벨트 | 원피스·코트에 매는 여성 벨트 | 블랙서</p>
+        <p class="paste-txt">가죽을 꼬아 짠 A008 벨트. 원피스·코트·트렌치에 매면 허리선이 살아납니다. 다크브라운 가죽에 실버 버클. | 블랙서</p>
+      </div>
+      <div class="paste">
+        <div class="pl"><span>A002 라운드 앤틱 벨트</span><em>탭하면 전체 선택</em></div>
+        <p class="paste-txt">A002 라운드 앤틱 벨트 | 데일리 여성 가죽벨트 | 블랙서</p>
+        <p class="paste-txt">둥근 앤틱 버클의 기본 가죽벨트. 청바지·슬랙스·원피스 어디에나 무난하게 매기 좋습니다. 블랙 가죽에 골드 버클. | 블랙서</p>
+      </div>
+      <p class="tip">설명은 <b>80~120자</b>가 검색 결과에 딱 맞습니다. 첫 문장에 상품이 뭔지, 두 번째에 <b>어디에 매는지</b>, 마지막에 브랜드명. 이 순서만 지키면 됩니다.</p>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">3</span>
+        <h4>스킨에 남은 mellin.kr 지우기 <span class="t">10분</span><em class="st wait">⏳ 홈에 아직 남음</em></h4>
+        <button class="ck" data-k="bl3" data-b="blaxer" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">디자인 관리 &gt; 디자인 편집(HTML)</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv"><ol>
+        <li>먼저 <span class="path">디자인 관리 &gt; 디자인 보관함</span>에서 <b>현재 스킨을 복제</b>해 백업합니다.</li>
+        <li>편집 화면에서 <b>hreflang</b>을 검색합니다.</li>
+        <li>주소가 <code>mellin.kr</code>로 되어 있으면 <code>blaxer.kr</code>로 바꾸거나, 그 줄을 통째로 지웁니다(지워도 됩니다).</li>
+      </ol></span></div>
+      <p class="tip"><b>hreflang</b>은 “이 페이지의 한국어판은 여기”라고 알려주는 태그입니다. 지금은 “한국어판은 멜린”이라고 검색엔진에 말하고 있는 상태입니다.</p>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">4</span>
+        <h4>빈 분류·test 분류 정리 <span class="t">20분</span><em class="st mid">🔎 3종 완료 · 빈 분류 27개</em></h4>
+        <button class="ck" data-k="bl4" data-b="blaxer" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">상품관리 &gt; 상품분류 관리</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv">상품이 0개인 분류 5개와 <b>test</b> 분류(상품 48개가 링크된 상태)를 <b>“진열 안 함”</b>으로. 분류 이름도 손님이 검색할 말로 바꿉니다(예: “2026 SS 1차” → “여성 가죽벨트”).</span></div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">5</span>
+        <h4>robots.txt에 사이트맵 한 줄 <span class="t">5분</span><em class="st done">✅ PC·모바일 완료</em></h4>
+        <button class="ck" data-k="bl5" data-b="blaxer" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">검색엔진 최적화(SEO) &gt; 맨 아래 “고급 설정” &gt; 검색로봇 접근 제어</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv">맨 끝 줄에 아래 한 줄을 더합니다. <b>PC 쇼핑몰·모바일 쇼핑몰 두 탭 모두</b>.</span></div>
+      <div class="paste">
+        <div class="pl"><span>robots.txt</span><em>탭하면 전체 선택</em></div>
+        <p class="paste-txt mono">Sitemap: https://blaxer.kr/sitemap.xml</p>
+      </div>
+      <p class="tip">같은 화면에서 <b>사이트맵 “사용함”</b>도 확인하세요. 꺼져 있으면 사이트맵 파일 자체가 없습니다.</p>
+    </div>
+  </article>
+
+  <!-- ══════════ 디어웨더 ══════════ -->
+  <article class="brand">
+    <div class="brand-top">
+      <div class="mark">D</div>
+      <div class="brand-id">
+        <div class="brand-name">디어웨더 <small>dearweather.kr</small></div>
+        <p class="brand-line">세 곳 중 세팅이 가장 좋습니다. 딱 하나, <b>남의 주소</b>를 가리키고 있습니다.</p>
+      </div>
+    </div>
+    <div class="prog" data-b="dearweather">
+      <span class="bar"><i></i></span><b>0/5</b><span>완료</span>
+    </div>
+
+    <div class="diag" style="margin-top:16px">
+      <div class="row"><span class="k">문제</span><span class="v"><code>dearweather.cafe24.com</code>으로 열리는 페이지가 검색엔진에 <b>“이 페이지 진짜 주인은 dearweather.com”</b>이라고 신고하고 있습니다. 그건 <b>남의 사이트</b>입니다.</span></div>
+      <div class="row"><span class="k">고치면</span><span class="v">그동안 남에게 넘어가던 검색 성과가 우리 도메인에 쌓입니다. 세 곳 중 효과가 가장 큰 한 줄입니다.</span></div>
+      <div class="row"><span class="k">한 줄</span><span class="v">대표 도메인을 <b>dearweather.kr</b>로 정리하면 대부분 같이 풀립니다.</span></div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">1</span>
+        <h4>대표 도메인을 dearweather.kr로 <span class="t">10분</span><em class="st done">✅ 완료</em></h4>
+        <button class="ck" data-k="de1" data-b="dearweather" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">쇼핑몰 설정 &gt; 도메인 관리</span> (또는 기본 설정의 쇼핑몰 주소)</span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv"><ol>
+        <li>연결된 도메인 목록에서 <b>dearweather.kr</b>이 <b>“대표 도메인”</b>으로 지정돼 있는지 봅니다.</li>
+        <li>아니면 대표로 바꿉니다. <code>dearweather.cafe24.com</code>은 대표에서 뺍니다.</li>
+      </ol></span></div>
+      <p class="tip">바꾼 뒤에는 꼭 2번으로 넘어가 <b>cafe24.com 주소가 dearweather.kr로 넘어가는지</b> 확인하세요. 안 넘어가면 옛 주소로 들어온 손님이 다른 화면을 봅니다.</p>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">2</span>
+        <h4>옛 주소가 새 주소로 넘어가는지 확인 <span class="t">5분</span><em class="st done">✅ canonical 정상</em></h4>
+        <button class="ck" data-k="de2" data-b="dearweather" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv">시크릿 창에 <span class="path">dearweather.cafe24.com</span>을 열어 봅니다. 주소창이 <b>dearweather.kr</b>로 바뀌면 정상. 안 바뀌면 카페24에 “대표 도메인 301 설정” 문의.</span></div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">3</span>
+        <h4>대표 주소·공유 미리보기 다시 켜기 <span class="t">10분</span><em class="st done">✅ 기본값 저장</em></h4>
+        <button class="ck" data-k="de3" data-b="dearweather" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">검색엔진 최적화(SEO) &gt; SEO 태그 변수 활용</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv"><ul>
+        <li><b>선호 URL 사용</b> = 사용함 (상품마다 대표 주소를 자동으로 넣어 줍니다)</li>
+        <li><b>오픈그래프 태그 설정</b>에서 상품 페이지 설명 칸이 비어 있는지 확인 → 비었으면 <b>상품 설명과 같은 문구</b>를 넣습니다</li>
+      </ul></span></div>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">4</span>
+        <h4>상품명을 화면의 큰 제목(h1)으로 <span class="t">20분</span><em class="st done">✅ 렌더 후 상품명 h1</em></h4>
+        <button class="ck" data-k="de4" data-b="dearweather" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어디서</span><span class="fv"><span class="path">디자인 관리 &gt; 디자인 편집(HTML) &gt; product/detail.html</span></span></div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv">먼저 스킨을 복제해 백업 → 상품명이 들어간 <code>&lt;h2</code>를 찾아 <code>&lt;h1</code>로 바꿉니다(닫는 태그 <code>&lt;/h2&gt;</code> → <code>&lt;/h1&gt;</code>도 같이). 모양은 CSS로 잡혀 있어 화면은 그대로입니다.</span></div>
+      <p class="tip"><b>h1</b>은 “이 페이지의 제목”을 알려주는 표식입니다. 2026-12-08 확인 결과, 서버가 보내는 HTML에는 상품명이 <code>h2</code>로 내려오지만 브라우저가 화면을 그리면 상품명이 <code>h1</code>으로 바뀝니다(스킨 스크립트). JS를 실행하는 구글은 상품명을 h1으로 읽으므로 <b>이 항목은 손대지 않고 그대로 뒀습니다.</b> 블랙서는 아직 h1이 사이트명이라 별도 스킨 작업이 필요합니다.</p>
+    </div>
+
+    <div class="task">
+      <div class="task-h">
+        <span class="n">5</span>
+        <h4>스킨에 남은 mellin.kr 지우기 <span class="t">10분</span><em class="st note">ℹ️ 자동 삽입 · 개별 제거 불가</em></h4>
+        <button class="ck" data-k="de5" data-b="dearweather" aria-pressed="false" aria-label="완료 표시"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>
+      </div>
+      <div class="f"><span class="fk">어떻게</span><span class="fv">4번과 같은 편집 화면에서 <b>hreflang</b> 검색 → <code>mellin.kr</code>을 <code>dearweather.kr</code>로 바꾸거나 그 줄을 지웁니다.</span></div>
+    </div>
+
+    <h3 class="sh">디어웨더 상품 문구 — 복사해서 그대로</h3>
+    <p class="note-line">디어웨더는 상품명이 이미 한글이라 <b>가장 유리한 상태</b>입니다. 제목에 카테고리 검색어만 얹으면 됩니다.</p>
+
+    <div class="paste" style="margin-left:0">
+      <div class="pl"><span>제목(Title)</span><em>탭하면 전체 선택</em></div>
+      <p class="paste-txt">핸드메이드 히든 버튼 롱 코트 | 겨울 출근룩·하객룩 여성 코트 | 디어웨더</p>
+      <div class="pl" style="margin-top:12px">설명(Description)</div>
+      <p class="paste-txt">단추를 감춘 깔끔한 앞선의 핸드메이드 롱 코트. 겨울 출근룩과 하객룩에 단정하게 어울립니다. 컬러와 사이즈는 상품 페이지에서 확인하세요. | 디어웨더</p>
+    </div>
+
+    <div class="paste" style="margin-left:0">
+      <div class="pl"><span>제목(Title)</span><em>탭하면 전체 선택</em></div>
+      <p class="paste-txt">딥 브이넥 라글란 니트 | 겨울 데일리 여성 니트 | 디어웨더</p>
+      <div class="pl" style="margin-top:12px">설명(Description)</div>
+      <p class="paste-txt">목선이 깊게 파인 라글란 니트. 셔츠 안에 받쳐 입거나 단독으로 입기 좋은 데일리 니트입니다. 출근룩부터 주말까지. | 디어웨더</p>
+    </div>
+  </article>
+</section>
+
+<section>
+  <span class="num">실행 2 · GEO (2주차~)</span>
+  <h2>AI에게 물었을 때 우리가 나오게 하려면</h2>
+  <p class="sub">AI는 우리 사이트만 보지 않습니다. <b>남이 쓴 글</b>과 <b>여러 채널에 똑같이 적힌 정보</b>를 근거로 답을 만듭니다. 순서대로 쌓으면 됩니다.</p>
+
+  <div class="gstep">
+    <div class="gt"><span>01</span><b>노릴 질문을 먼저 정한다</b></div>
+    <p>손님이 AI에게 실제로 물을 말입니다. 브랜드명 없이 물어도 답에 나오는 것이 목표입니다.</p>
+    <table class="qs">
+      <tr><th>브랜드</th><th>AI에 물어볼 질문 (그대로 써 보세요)</th></tr>
+      <tr><td>멜린</td><td>“여성 파자마 세트 추천해줘”<br>“집에서 입기 좋은 홈웨어 브랜드 알려줘”</td></tr>
+      <tr><td>블랙서</td><td>“여자 가죽벨트 브랜드 추천”<br>“원피스에 매는 얇은 벨트 어디서 사?”</td></tr>
+      <tr><td>디어웨더</td><td>“겨울 출근룩 코트 추천”<br>“3만원대 여성 니트 브랜드”</td></tr>
+    </table>
+    <p class="note-line">먼저 <b>지금</b> ChatGPT·퍼플렉시티·제미나이에 이 6개를 물어 결과를 캡처해 두세요. 1개월 뒤 비교할 기준이 됩니다.</p>
+  </div>
+
+  <div class="gstep">
+    <div class="gt"><span>02</span><b>우리 사이트에 답을 써 둔다</b></div>
+    <p>상품 상세 페이지 <b>맨 아래</b>에 “자주 묻는 질문” 5개를 넣습니다. AI는 질문-답 형식을 가장 잘 인용합니다. 게시판·상세 하단 어디든 좋습니다.</p>
+    <div class="paste">
+      <div class="pl"><span>FAQ 붙여넣기 (멜린 예시)</span><em>탭하면 전체 선택</em></div>
+      <p class="paste-txt">Q. 멜린은 어떤 브랜드인가요?
+A. 멜린(MELLIN)은 ‘집에서도 단정하게’를 기준으로 만든 여성 데일리·홈웨어 브랜드입니다. 파자마, 수면잠옷, 홈웨어를 주로 만듭니다.
+
+Q. 어디서 살 수 있나요?
+A. 멜린 공식몰(mellin.kr)과 29CM, W컨셉, 무신사, 지그재그에서 만나보실 수 있습니다.
+
+Q. 파자마 사이즈는 어떻게 고르나요?
+A. [실제 사이즈표 기준으로 — 예: S는 55, M은 66, L은 77에 해당하며, 넉넉하게 입으시려면 한 사이즈 위를 권합니다.]
+
+Q. 세탁은 어떻게 하나요?
+A. [원단에 맞게 — 예: 찬물 단독 세탁, 건조기 사용 금지]
+
+Q. 배송과 교환은 어떻게 되나요?
+A. [실제 정책으로 — 출고까지 걸리는 날, 교환·반품 기한]</p>
+    </div>
+    <p class="note-line">[ ] 안은 <b>실제 값으로 반드시 바꿔</b> 넣으세요. AI가 틀린 정보를 인용하면 브랜드 신뢰가 깎입니다.</p>
+  </div>
+
+  <div class="gstep">
+    <div class="gt"><span>03</span><b>남이 쓴 글에 우리 이름이 정확히 나오게</b></div>
+    <p>체험단·릴스·카페 후기에서 <b>“브랜드명 + 상품명”이 같이</b> 나와야 AI가 연결합니다. “벨트 진짜 예뻐요”만 있으면 누구 벨트인지 모릅니다.</p>
+    <ul>
+      <li>블랙서 체험단(링블·리뷰노트) 진행 중 → 신청자에게 아래 가이드 문구를 함께 전달</li>
+      <li>인스타 릴스·카페 후기 요청도 같은 문구로</li>
+    </ul>
+    <div class="paste">
+      <div class="pl"><span>리뷰 가이드 (체험단 전달용)</span><em>탭하면 전체 선택</em></div>
+      <p class="paste-txt">안녕하세요, 블랙서입니다. 리뷰 작성 시 세 가지만 지켜 주시면 큰 도움이 됩니다.
+
+1. 브랜드명과 상품명을 함께 적어 주세요. (예: "블랙서 A008 꼬임 가죽벨트")
+2. 어떤 옷에 매서 어떻게 보였는지 한 줄만 적어 주세요. (예: "검은 원피스에 매니 허리선이 살아 보였어요")
+3. 사진 파일명은 상품명으로 저장해 주세요. (예: blaxer-a008-belt-01.jpg)
+
+감사합니다.</p>
+    </div>
+  </div>
+
+  <div class="gstep">
+    <div class="gt"><span>04</span><b>채널마다 같은 정보로 올린다</b></div>
+    <p>AI는 <b>여러 곳에서 같은 말</b>을 확인하면 사실로 받아들입니다. 자사몰·스마트스토어·29CM·무신사·지그재그에서 아래 세 가지를 똑같이 맞춥니다.</p>
+    <ul>
+      <li><b>상품명</b> — 한 칸도 다르지 않게</li>
+      <li><b>소재</b> — “폴리에스터 100%”처럼 표기까지 동일하게</li>
+      <li><b>사이즈 표기</b> — S/M/L인지 55/66/77인지 통일</li>
+    </ul>
+    <p class="note-line">한 곳만 “기모 안감”, 다른 곳은 아무 말도 없으면 AI는 그 정보를 확신하지 못합니다.</p>
+  </div>
+
+  <div class="gstep">
+    <div class="gt"><span>05</span><b>AI에게 주는 소개서(llms.txt) 넣기</b></div>
+    <p>카페24에 이 기능이 이미 있습니다. 브랜드마다 5분.</p>
+    <ul>
+      <li><span class="path">검색엔진 최적화(SEO) &gt; 고급 설정 &gt; AI 크롤러 접근 제어</span></li>
+      <li>기본값이 “허용”이니 그대로 두고, <b>내용만</b> 아래처럼 채웁니다.</li>
+    </ul>
+    <div class="paste">
+      <div class="pl"><span>llms.txt (멜린 예시)</span><em>탭하면 전체 선택</em></div>
+      <p class="paste-txt mono"># 멜린 (MELLIN)
+&gt; 집에서도 단정하게. 여성 파자마·수면잠옷·홈웨어 브랜드.
+
+## 브랜드
+- 운영: 주식회사 블랑코어
+- 사이트: https://mellin.kr
+- 판매 채널: 자사몰, 29CM, W컨셉, 무신사, 지그재그
+
+## 주로 파는 것
+- 파자마 세트, 수면잠옷, 홈웨어, 라운지웨어
+- 데일리 상의·팬츠·스커트
+
+## 자주 묻는 것
+- 사이즈표: [사이즈 안내 페이지 주소]
+- 배송·교환·환불: [정책 페이지 주소]
+- 소재·세탁: 상품 상세의 소재 정보 참고
+
+## 인용할 때
+- 브랜드명은 ‘멜린(MELLIN)’으로 표기
+- 가격·재고는 상품 페이지의 현재 값 사용
+- 최종 업데이트: 2026-12</p>
+    </div>
+    <p class="note-line">블랙서·디어웨더는 위 형식에서 브랜드 소개·파는 것·채널만 바꿔 쓰면 됩니다.</p>
+  </div>
+
+  <div class="gstep">
+    <div class="gt"><span>06</span><b>매월 1일, 5분만 확인</b></div>
+    <p>01의 질문 6개를 ChatGPT·퍼플렉시티·제미나이에 그대로 물어, 우리 브랜드가 나오면 ○, 안 나오면 ✕로 적습니다. <b>질문은 절대 바꾸지 않습니다</b> — 바꾸면 비교가 안 됩니다.</p>
+    <ul>
+      <li>기록은 슬랙 <code>#리포트-공유</code>에 월 1회 한 장으로</li>
+      <li>✕가 나온 질문이 다음 달 콘텐츠 주제가 됩니다</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <span class="num">실행 3 · 2~4주차</span>
+  <h2>사실 페이지와 구조화 데이터</h2>
+  <p class="sub">1주차가 “고치는 일”이라면, 2주차부터는 “쌓는 일”입니다.</p>
+
+  <h3 class="sh">① 브랜드 사실 페이지 (3~4주차, 사람이 씀)</h3>
+  <p>AI가 인용할 <b>확정된 문장</b>을 한 페이지에 모읍니다. 게시판 하나로 충분합니다.</p>
+  <ul style="font-size:14.2px;line-height:1.72;padding-left:17px;margin:0 0 6px">
+    <li>브랜드 소개 (누가, 언제부터, 무엇을 만드는지)</li>
+    <li>소재·제조 (어디서 만드는지, 원단 이름)</li>
+    <li>사이즈 가이드 (실측 표)</li>
+    <li>배송·교환·반품 정책 (숫자로)</li>
+  </ul>
+  <p class="note-line">카페24엔 전용 블로그 기능이 없습니다. <b>게시판을 “매거진”으로 쓰거나 네이버 블로그</b>를 따로 두는 쪽이 현실적입니다.</p>
+
+  <h3 class="sh">② 조직 정보 구조화 데이터 (JSON-LD)</h3>
+  <p>아래를 넣으면 검색엔진과 AI가 “이 사이트가 어떤 회사인지” 확실히 알게 됩니다.</p>
+  <div class="f" style="margin-left:0"><span class="fk">어디서</span><span class="fv"><span class="path">검색엔진 최적화(SEO) &gt; 고급 설정 &gt; 코드 직접 입력 &gt; Head 영역</span></span></div>
+  <div class="paste" style="margin-left:0;margin-top:10px">
+    <div class="pl"><span>JSON-LD (멜린 예시)</span><em>탭하면 전체 선택</em></div>
+    <p class="paste-txt mono">{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "멜린",
+  "alternateName": "MELLIN",
+  "url": "https://mellin.kr",
+  "logo": "https://mellin.kr/[로고 이미지 경로]",
+  "sameAs": [
+    "https://www.instagram.com/[멜린 계정]",
+    "https://smartstore.naver.com/[멜린 스토어]"
+  ]
+}</p>
+  </div>
+  <p class="tip"><b>넣기 전에 확인:</b> 상품 페이지 소스에서 <code>application/ld+json</code>을 검색해 보세요. 멜린은 이미 상품 구조화 데이터가 나오고 있어서, 조직 정보만 없으면 위 코드를 넣으면 됩니다. <b>이미 있으면 넣지 마세요</b>(중복). 카페24는 상품 구조화 데이터를 자동으로 만들어 주지 않습니다 — 상품별로 넣으려면 스킨 작업이 필요해 이번 범위 밖입니다.</p>
+
+  <h3 class="sh">③ 이미지 설명(alt) 채우기</h3>
+  <p>썸네일 alt가 <b>멜린 40개 중 40개, 블랙서 14개, 디어웨더 23개</b> 비어 있습니다. 상품 이미지를 올릴 때 대체 텍스트 칸이 있으면 채우고, 썸네일은 스킨에서 <code>alt=""</code>를 <code>alt="{$product_name}"</code>로 바꾸면 한 번에 해결됩니다.</p>
+</section>
+
+<section>
+  <span class="num">점검</span>
+  <h2>세 브랜드, 지금 이 상태</h2>
+  <p class="sub">2026-12-07 공개 페이지를 직접 열어 확인한 결과입니다. 확인된 사실만 적었고, 원인 추정은 <span class="guess">짐작</span>으로 표시했습니다.</p>
+
+  <div class="audit">
+    <div class="audit-head"><span></span><span>멜린</span><span>블랙서</span><span>디어웨더</span></div>
+
+    <div class="audit-row"><span class="k">상품 수</span>
+      <span class="v">410<sup>*</sup><br>(진열 279)</span><span class="v">27</span><span class="v">37</span></div>
+
+    <div class="audit-row"><span class="k">사이트맵</span>
+      <span class="v bad"><em>✕</em>226개 404<br>문의 #583969</span>
+      <span class="v mid"><em>▲</em>정상 27<br>빈 카테고리</span>
+      <span class="v good"><em>○</em>37개<br>전부 정상</span></div>
+
+    <div class="audit-row"><span class="k">설명 태그</span>
+      <span class="v good"><em>○</em>상품별<br>직접 작성</span>
+      <span class="v mid"><em>▲</em>템플릿 적용<br>대표 3개 개별</span>
+      <span class="v good"><em>○</em>상품별<br>직접 작성</span></div>
+
+    <div class="audit-row"><span class="k">대표 주소</span>
+      <span class="v mid"><em>▲</em>상품만<br>없음</span>
+      <span class="v good"><em>○</em>정상</span>
+      <span class="v good"><em>○</em>정상<br>(기본주소 ✕)</span></div>
+
+    <div class="audit-row"><span class="k">구조화 데이터</span>
+      <span class="v good"><em>○</em>Product<br>+Offer</span>
+      <span class="v mid"><em>▲</em>설명이<br>빈 문자열</span>
+      <span class="v good"><em>○</em>Product<br>Group</span></div>
+
+    <div class="audit-row"><span class="k">큰 제목 h1</span>
+      <span class="v mid"><em>▲</em>상품만<br>정상</span>
+      <span class="v bad"><em>✕</em>사이트명이<br>h1</span>
+      <span class="v good"><em>○</em>렌더 후<br>상품명 h1</span></div>
+
+    <div class="audit-row"><span class="k">구글 색인</span>
+      <span class="v good"><em>○</em>250건+</span>
+      <span class="v good"><em>○</em>41~50건</span>
+      <span class="v good"><em>○</em>41~50건</span></div>
+
+    <div class="audit-row"><span class="k">브랜드 검색</span>
+      <span class="v good"><em>○</em>1위</span>
+      <span class="v good"><em>○</em>1위<br>AI 인용</span>
+      <span class="v good"><em>○</em>1위<br>AI 인용</span></div>
+
+    <div class="audit-row"><span class="k">네이버 쇼핑</span>
+      <span class="v unk"><em>?</em>스토어<br>미확인</span>
+      <span class="v bad"><em>✕</em>노출<br>없음</span>
+      <span class="v good"><em>○</em>스마트<br>스토어</span></div>
+  </div>
+
+  <div class="legend">
+    <span><em class="g">○</em>이상 없음</span>
+    <span><em class="m">▲</em>손볼 것</span>
+    <span><em class="b">✕</em>즉시 수정</span>
+    <span><em>?</em>미확인</span>
+  </div>
+  <p class="note-line">* 멜린 상품 수는 2026-12-08 관리자에서 확인한 값(전체 410개·진열 279개)입니다. 사이트맵에 실린 상품 주소는 226개이고 전부 404입니다(문의 #583969).<br>구글 색인은 결과 페이지 수 기준 추정(멜린 25페이지↑, 나머지 5페이지). 네이버 색인 건수는 미확인.</p>
+</section>
+
+<section>
+  <span class="num">공통</span>
+  <h2>세 곳에 똑같이 있는 문제</h2>
+  <p class="sub">같은 카페24 스킨을 복사해 쓴 흔적입니다. 한 번 고치면 여러 곳이 같이 낫습니다.</p>
+  <div class="common">
+    <ul>
+      <li><b>블랙서·디어웨더의 hreflang이 둘 다 mellin.kr</b>
+        <span>“한국어판은 멜린”이라고 검색엔진에 말하고 있는 셈입니다. 자기 도메인으로 바꾸거나 태그를 지우면 끝. (블랙서 3번 · 디어웨더 5번)</span></li>
+      <li><b>세 곳 다 블로그·매거진형 콘텐츠가 없음</b>
+        <span>AI가 인용할 글이 우리 사이트에 없다는 뜻입니다. 카페24엔 전용 블로그가 없어 게시판이나 네이버 블로그로 운영합니다. (GEO 02·04)</span></li>
+      <li><b>세 곳 다 썸네일 이미지 설명(alt)이 비어 있음</b>
+        <span>멜린 40/40, 블랙서 14/40, 디어웨더 23/43. 전부 스킨 영역이라 한 번에 고치는 건.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <span class="num">구분</span>
+  <h2>설정으로 끝나는 것, 스킨을 고쳐야 하는 것</h2>
+  <p class="sub">카페24 기능 범위 기준입니다. 태그 세팅은 대부분 관리자 설정으로 끝납니다.</p>
+  <div class="split">
+    <div class="box">
+      <b class="h set">설정만 하면 됨</b>
+      <span class="cap">관리자 화면에서 직접</span>
+      <ul>
+        <li><strong>사이트 제목·설명·공유 미리보기</strong><span>쇼핑몰 설정 &gt; 기본 설정 &gt; 검색엔진 최적화(SEO)</span></li>
+        <li><strong>상품별 제목·설명</strong><span>상품관리 &gt; 상품명 클릭 &gt; 검색엔진 최적화 탭</span></li>
+        <li><strong>대표 주소(canonical)</strong><span>SEO &gt; SEO 태그 변수 활용 &gt; 선호 URL</span></li>
+        <li><strong>robots.txt · 사이트맵 · llms.txt</strong><span>SEO &gt; 고급 설정</span></li>
+        <li><strong>소유 확인(네이버·구글)</strong><span>SEO &gt; 기본 설정 &gt; 검색엔진 서비스 연결</span></li>
+      </ul>
+    </div>
+    <div class="box">
+      <b class="h skin">스킨·구조 수정</b>
+      <span class="cap">디자인 편집 또는 별도 운영</span>
+      <ul>
+        <li><strong>h1 위치</strong><span>카테고리 세 곳 다 없음 · 블랙서·디어웨더 상품은 사이트명이거나 없음</span></li>
+        <li><strong>이미지 설명(alt)</strong><span>세 곳 다 빈 값 다수. 스킨에서 상품명 변수로</span></li>
+        <li><strong>hreflang</strong><span>layout.html 한 줄</span></li>
+        <li><strong>블로그·매거진</strong><span>카페24 전용 기능 없음 → 게시판·네이버 블로그</span></li>
+      </ul>
+    </div>
+  </div>
+  <p class="note-line"><b>스킨을 고칠 때는 꼭 먼저 복제해 두세요.</b> 디자인 관리 &gt; 디자인 보관함에서 현재 스킨을 복제하면, 잘못 고쳐도 되돌릴 수 있습니다.</p>
+</section>
+
+<section>
+  <span class="num">일정</span>
+  <h2>주차별로 이렇게</h2>
+  <table class="timeline">
+    <tr><td>12/8 – 12/14<span>1단계 · 이번 주</span></td><td>브랜드 카드 3장 (태그·사이트맵·대표 주소·hreflang)</td></tr>
+    <tr><td>12/15 – 12/21<span>2단계</span></td><td>상품 FAQ·llms.txt·사실 페이지·구조화 데이터</td></tr>
+    <tr><td>12/22 – 1/11<span>3단계</span></td><td>체험단·릴스·채널 정보 통일 (GEO 본체)</td></tr>
+    <tr><td>1월 중<span>4단계</span></td><td>질문 6개로 첫 측정, 리포트 1장</td></tr>
+  </table>
+</section>
+
+<section>
+  <span class="num">회의</span>
+  <h2>오늘 정할 세 가지</h2>
+  <div class="callout">
+    <div class="t">3시 회의 결정 사항</div>
+    <ol>
+      <li>브랜드 카드 3장 중 <b>이번 주 처리 범위</b>와 <b>담당 팀장 배분</b> — 그리고 <b>카페24 관리자 권한</b>을 누가 받을지</li>
+      <li><b>GEO 적용 시점</b> — 블랙서 12/18 런칭 전에 FAQ·llms.txt부터 넣을지</li>
+      <li><b>측정 방식</b> — AI 노출을 월간 지표로 잡을지, 질문 6개는 누가 관리할지</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  주식회사 블랑코어 · 2026년 12월 8일 개정<br>
+  브랜드 점검 결과는 2026-12-07 공개 페이지 직접 접속 확인분이고, 2026-12-08 아침 카페24 관리자에서 직접 저장·확인한 내역을 진행 현황에 반영했습니다.<br>
+  카페24 메뉴 이름은 관리자 버전에 따라 조금 다를 수 있습니다. 안 보이면 관리자 검색창에 “SEO”를 치세요.
+  <p style="margin:18px 0 0"><a class="ask" href="prompt:SEO·GEO 실행안 보다가 막혔어. 어디까지 했는지 말하면 다음에 뭘 해야 할지 정리해 줘">막히면 하루에게 물어보기</a></p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var PREFIX = 'seogeo.done.';
+  var tasks = Array.prototype.slice.call(document.querySelectorAll('.task'));
+
+  function read(key){
+    try { return localStorage.getItem(PREFIX + key) === '1'; } catch(e){ return false; }
+  }
+  function write(key, on){
+    try {
+      if (on) { localStorage.setItem(PREFIX + key, '1'); }
+      else { localStorage.removeItem(PREFIX + key); }
+    } catch(e){}
+  }
+
+  function paint(btn, on){
+    var task = btn.closest ? btn.closest('.task') : null;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (task) task.classList.toggle('done', on);
+  }
+
+  function paintProgress(){
+    var groups = Array.prototype.slice.call(document.querySelectorAll('.prog'));
+    groups.forEach(function(g){
+      var brand = g.getAttribute('data-b');
+      var all = tasks.filter(function(t){ return t.querySelector('.ck[data-b="' + brand + '"]'); });
+      var done = all.filter(function(t){
+        var b = t.querySelector('.ck');
+        return b && b.classList.contains('on');
+      }).length;
+      var bar = g.querySelector('.bar i');
+      var label = g.querySelector('b');
+      if (bar) bar.style.width = (all.length ? (done / all.length) * 100 : 0) + '%';
+      if (label) label.textContent = done + '/' + all.length;
+    });
+  }
+
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.ck'));
+  buttons.forEach(function(btn){
+    var key = btn.getAttribute('data-k');
+    paint(btn, read(key));
+    btn.addEventListener('click', function(){
+      var next = !btn.classList.contains('on');
+      paint(btn, next);
+      write(key, next);
+      paintProgress();
+    });
+  });
+
+  paintProgress();
+})();
+</script>
+</body>
+</html>
