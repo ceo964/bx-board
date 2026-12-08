@@ -3,43 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ROAS 500 현황판</title>
+<title>roas 500 목표 현황판</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
 <style>
   :root {
-    --bg: #f6f7f9;
+    --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --bg: #ffffff;
     --surface: #ffffff;
-    --surface-2: #f0f2f5;
+    --surface-2: #F5F5F5;
     --ink: #111318;
     --muted: #646a78;
     --line: #e4e7ed;
-    --accent: #e5484d;
-    --accent-soft: rgba(229, 72, 77, 0.1);
-    --green: #18a957;
-    --green-soft: rgba(24, 169, 87, 0.12);
+    --accent: #dc2626;
+    --accent-soft: rgba(220, 38, 38, 0.10);
+    --green: #16a34a;
+    --green-soft: rgba(22, 163, 74, 0.11);
     --amber: #d97706;
     --amber-soft: rgba(217, 119, 6, 0.12);
     --blue: #2563eb;
-    --blue-soft: rgba(37, 99, 235, 0.1);
+    --blue-soft: rgba(37, 99, 235, 0.10);
     --shadow: 0 2px 10px rgba(17, 19, 24, 0.04);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0c0e12;
-      --surface: #151820;
-      --surface-2: #1d212b;
-      --ink: #f3f5f8;
-      --muted: #939aa8;
-      --line: #272c38;
-      --accent: #ff5c61;
-      --accent-soft: rgba(255, 92, 97, 0.16);
-      --green: #34d399;
-      --green-soft: rgba(52, 211, 153, 0.15);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.15);
-      --blue: #60a5fa;
-      --blue-soft: rgba(96, 165, 250, 0.15);
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-    }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -47,7 +30,7 @@
     padding: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font);
     line-height: 1.45;
   }
   .wrap {
@@ -63,11 +46,11 @@
     margin-bottom: 12px;
   }
   .eyebrow {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.06em;
-    color: var(--accent);
+    color: var(--muted);
     text-transform: uppercase;
   }
   h1 {
@@ -80,7 +63,8 @@
     font-size: 12px;
     color: var(--muted);
     margin-top: 3px;
-    font-family: 'JetBrains Mono', 'Pretendard', sans-serif;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
   }
   .updated {
     font-size: 11.5px;
@@ -129,7 +113,8 @@
     font-size: 9.5px;
     font-weight: 600;
     opacity: 0.65;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
   }
   .custom-range {
     display: flex;
@@ -154,7 +139,8 @@
     border-radius: 9px;
     padding: 7px 8px;
     font-size: 12px;
-    font-family: 'JetBrains Mono', 'Pretendard', sans-serif;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
   }
   .custom-range button {
     flex: 0 0 auto;
@@ -193,12 +179,15 @@
     flex-wrap: wrap;
   }
   .big-roas {
-    font-family: 'Barlow Condensed', 'JetBrains Mono', sans-serif;
-    font-size: 42px;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
+    font-size: 40px;
     font-weight: 800;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
+  .big-roas.is-good { color: var(--green); }
+  .big-roas.is-bad { color: var(--accent); }
   .big-roas span {
     font-size: 16px;
     font-weight: 600;
@@ -206,13 +195,18 @@
     margin-left: 4px;
   }
   .goal-pill {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 700;
     padding: 5px 10px;
     border-radius: 999px;
     background: var(--accent-soft);
     color: var(--accent);
+  }
+  .goal-pill.is-good {
+    background: var(--green-soft);
+    color: var(--green);
   }
   .hero-sub {
     font-size: 12px;
@@ -257,7 +251,8 @@
     white-space: nowrap;
   }
   .kpi-val {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
     font-size: 14px;
     font-weight: 700;
     white-space: nowrap;
@@ -280,7 +275,7 @@
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
   }
   .q:active { background: var(--ink); color: var(--surface); }
 
@@ -310,6 +305,48 @@
     color: var(--surface);
     border-color: var(--ink);
   }
+  /* 브랜드 탭 전용 컬러 */
+  .tab[data-brand="mellin"] {
+    background: #FAF6F0;
+    border-color: #E2D3C5;
+    color: #7A4F48;
+  }
+  .tab[data-brand="mellin"].active {
+    background: #B87D74;
+    border-color: #B87D74;
+    color: #FFFFFF;
+  }
+  .tab[data-brand="dearweather"] {
+    background: #FFF8EE;
+    border-color: #F2D8BE;
+    color: #9A432C;
+  }
+  .tab[data-brand="dearweather"].active {
+    background: #E86F52;
+    border-color: #E86F52;
+    color: #FFFFFF;
+  }
+  .tab[data-brand="blaxer"] {
+    background: #141416;
+    border-color: #3A3A42;
+    color: #F4F4F5;
+  }
+  .tab[data-brand="blaxer"]::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #FF6B1A;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+  .tab[data-brand="blaxer"].active {
+    background: #141416;
+    border-color: #FF6B1A;
+    color: #FF8533;
+    box-shadow: inset 0 0 0 1px #FF6B1A;
+  }
 
   .grid-3 {
     display: grid;
@@ -330,6 +367,40 @@
     min-width: 0;
   }
   .brand-card.active { outline: 2px solid var(--ink); outline-offset: -2px; }
+  /* 브랜드 카드 전용 컬러 */
+  .brand-card[data-card="mellin"] {
+    background: #FAF6F0;
+    border-color: #E5D6C8;
+    color: #3B2825;
+  }
+  .brand-card[data-card="mellin"].active { outline-color: #B87D74; }
+  .brand-card[data-card="mellin"] .brand-meta { color: #7A5E58; }
+  .brand-card[data-card="mellin"] .brand-meta b { color: #3B2825; }
+
+  .brand-card[data-card="dearweather"] {
+    background: #FFF8EE;
+    border-color: #F2D8BE;
+    color: #3D231B;
+  }
+  .brand-card[data-card="dearweather"].active { outline-color: #E86F52; }
+  .brand-card[data-card="dearweather"] .brand-meta { color: #8A5E50; }
+  .brand-card[data-card="dearweather"] .brand-meta b { color: #3D231B; }
+
+  .brand-card[data-card="blaxer"] {
+    background: #141416;
+    border-color: #2A2A30;
+    border-top: 3px solid #FF6B1A;
+    color: #FFFFFF;
+  }
+  .brand-card[data-card="blaxer"].active { outline-color: #FF6B1A; }
+  .brand-card[data-card="blaxer"] .brand-meta { color: #A8A8B3; }
+  .brand-card[data-card="blaxer"] .brand-meta b { color: #FF8533; }
+  .brand-card[data-card="blaxer"] .brand-roas small { color: #A8A8B3; }
+  .brand-card[data-card="blaxer"] .b-ok { background: rgba(52, 211, 153, 0.18); color: #34D399; }
+  .brand-card[data-card="blaxer"] .b-cut { background: rgba(255, 92, 97, 0.18); color: #FF5C61; }
+  .brand-card[data-card="blaxer"] .brand-roas.is-good { color: #34D399; }
+  .brand-card[data-card="blaxer"] .brand-roas.is-bad { color: #FF5C61; }
+
   .brand-head {
     display: flex;
     justify-content: space-between;
@@ -355,14 +426,17 @@
   .b-off { background: var(--surface-2); color: var(--muted); }
 
   .brand-roas {
-    font-family: 'Barlow Condensed', 'JetBrains Mono', sans-serif;
-    font-size: 30px;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
+    font-size: 28px;
     font-weight: 800;
     line-height: 1.05;
     margin-bottom: 6px;
   }
+  .brand-roas.is-good { color: var(--green); }
+  .brand-roas.is-bad { color: var(--accent); }
   .brand-roas small {
-    font-family: 'Pretendard', sans-serif;
+    font-family: var(--font);
     font-size: 11.5px;
     font-weight: 700;
     color: var(--muted);
@@ -413,7 +487,7 @@
   details.block {
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: var(--bg);
+    background: var(--surface-2);
     margin-bottom: 8px;
     overflow: hidden;
   }
@@ -431,7 +505,7 @@
   details.block > summary::-webkit-details-marker { display: none; }
   details.block > summary::after {
     content: '▾';
-    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-family: var(--font);
     color: var(--muted);
     font-size: 11px;
     transition: transform 0.2s ease;
@@ -447,9 +521,11 @@
   details.block .block-body li { margin-bottom: 5px; }
   details.block .block-body .muted { color: var(--muted); font-size: 11.5px; }
   .formula {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
-    background: var(--surface-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 8px;
     padding: 8px 10px;
     margin: 0 0 8px;
@@ -468,7 +544,7 @@
     text-align: left;
   }
   .step-tbl th { color: var(--muted); font-weight: 700; }
-  .step-tbl td:last-child { text-align: right; font-family: 'JetBrains Mono', monospace; }
+  .step-tbl td:last-child { text-align: right; font-family: var(--font); font-variant-numeric: tabular-nums; }
 
   .head-tools {
     display: flex;
@@ -562,7 +638,8 @@
     font-size: 10.5px;
     color: var(--muted);
     margin-top: 2px;
-    font-family: 'JetBrains Mono', 'Pretendard', sans-serif;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
     line-height: 1.35;
   }
   .ad-reason {
@@ -637,11 +714,22 @@
     flex-shrink: 0;
   }
   .ad-roas {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
     font-size: 14px;
     font-weight: 800;
   }
+  .ad-roas.is-good { color: var(--green); }
+  .ad-roas.is-bad { color: var(--accent); }
   .ad-roas.na { color: var(--muted); font-size: 12px; }
+  .ad-badges {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 2px;
+    flex-wrap: wrap;
+  }
   .ad-thumb {
     width: 50px;
     height: 50px;
@@ -660,8 +748,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
-    font-size: 14px;
+    font-family: var(--font);
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.04em;
     border: 1px dashed var(--line);
@@ -711,7 +799,7 @@
     margin-bottom: 12px;
   }
   .lb-eyebrow {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -727,7 +815,8 @@
     word-break: break-word;
   }
   .lb-meta {
-    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
     font-size: 11.5px;
     color: rgba(255, 255, 255, 0.6);
     margin-top: 5px;
@@ -787,7 +876,8 @@
     color: rgba(255, 255, 255, 0.55);
   }
   .lb-kv-val {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
     font-size: 13px;
     font-weight: 700;
     color: #fff;
@@ -837,7 +927,7 @@
   }
   .modal .m-sec { margin-bottom: 10px; }
   .modal .m-label {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -955,7 +1045,7 @@
   <div class="header">
     <div style="min-width:0">
       <div class="eyebrow">BLANCCORE · META ADS</div>
-      <h1>ROAS 500 현황판</h1>
+      <h1>roas 500 목표 현황판</h1>
       <div class="range-line" id="rangeLine">–</div>
     </div>
     <div class="updated" id="updated">–</div>
@@ -1281,9 +1371,14 @@ function setRange(s, e, presetKey) {
 function renderHero() {
   const total = aggAds(ADS, state.start, state.end);
   const roas = total.s > 0 ? total.v / total.s * 100 : 0;
-  document.getElementById('heroRoas').innerHTML = `${roas > 0 ? roas.toFixed(1) : '0.0'}% <span>/ 목표 500%</span>`;
+  const heroRoasEl = document.getElementById('heroRoas');
+  heroRoasEl.innerHTML = `${roas > 0 ? roas.toFixed(1) : '0.0'}% <span>/ 목표 500%</span>`;
+  heroRoasEl.classList.toggle('is-good', roas >= 500);
+  heroRoasEl.classList.toggle('is-bad', total.s > 0 && roas < 500);
   const ach = Math.min(roas / 500 * 100, 999);
-  document.getElementById('heroGoal').textContent = `달성률 ${ach.toFixed(1)}%`;
+  const heroGoalEl = document.getElementById('heroGoal');
+  heroGoalEl.textContent = `달성률 ${ach.toFixed(1)}%`;
+  heroGoalEl.classList.toggle('is-good', roas >= 500);
   document.getElementById('heroBar').style.width = Math.min(ach, 100).toFixed(1) + '%';
 
   const gap = 500 - roas;
@@ -1325,10 +1420,12 @@ function renderBrands() {
 
     let badgeCls = 'b-ok', badgeTxt = `가동 ${on}개`;
     if (on === 0) { badgeCls = 'b-cut'; badgeTxt = '가동 0개'; }
-    else if (t.s > 0 && t.v === 0) { badgeCls = 'b-info'; badgeTxt = `매출 0 · ${on}개 ON`; }
+    else if (t.s > 0 && t.v === 0) { badgeCls = 'b-cut'; badgeTxt = `매출 0 · ${on}개 ON`; }
     else if (on < 3) { badgeCls = 'b-warn'; badgeTxt = `소재 부족 · ${on}개`; }
     else if (roas >= 500) { badgeCls = 'b-ok'; badgeTxt = `목표 달성 · ${on}개`; }
     else if (roas > 0 && roas < 200) { badgeCls = 'b-cut'; badgeTxt = `저효율 · ${on}개`; }
+
+    const roasCls = roas >= 500 ? 'is-good' : (t.s > 0 && roas < 300 ? 'is-bad' : '');
 
     let comment;
     if (t.s === 0) comment = '선택 기간 집행 없음';
@@ -1344,7 +1441,7 @@ function renderBrands() {
         <div class="brand-name">${BRANDS[b].full}</div>
         <span class="badge ${badgeCls}">${badgeTxt}</span>
       </div>
-      <div class="brand-roas">${t.s > 0 ? roas.toFixed(1) : '0.0'}%<small>ROAS</small></div>
+      <div class="brand-roas ${roasCls}">${t.s > 0 ? roas.toFixed(1) : '0.0'}%<small>ROAS</small></div>
       <div class="brand-meta">
         <span>지출 <b>${won(t.s)}</b> · 매출 <b>${won(t.v)}</b></span>
         <span>구매 ${n0(t.p)}건 · 장바구니 ${n0(t.a)}건 · 소재 ${on} ON / ${off} OFF</span>
@@ -1386,6 +1483,13 @@ function diag(ad, t) {
   return bits.join(' · ');
 }
 
+function adTier(t) {
+  if (t.s <= 0) return 3;          // 집행 없음 (–)
+  if (t.v > 0) return 0;           // ROAS > 0%
+  if (t.i >= 500) return 1;        // ROAS 0% & 노출 500회 이상
+  return 2;                        // ROAS 0% & 노출 500회 미만 (데이터 부족)
+}
+
 function filteredAds() {
   let list = ADS.filter(a => state.brand === 'all' || a.b === state.brand);
   list = list.filter(a => {
@@ -1396,10 +1500,23 @@ function filteredAds() {
   });
   list.sort((x, y) => {
     const tx = adAgg(x), ty = adAgg(y);
-    const rx = tx.s > 0 ? tx.v / tx.s : -1;
-    const ry = ty.s > 0 ? ty.v / ty.s : -1;
-    if (ry !== rx) return ry - rx;
-    return ty.s - tx.s || (ty.v || 0) - (tx.v || 0);
+    const gx = adTier(tx), gy = adTier(ty);
+    if (gx !== gy) return gx - gy;
+    if (gx === 0) {
+      const rx = tx.v / tx.s, ry = ty.v / ty.s;
+      if (ry !== rx) return ry - rx;
+      const cx = tx.i > 0 ? tx.c / tx.i : 0;
+      const cy = ty.i > 0 ? ty.c / ty.i : 0;
+      if (cy !== cx) return cy - cx;
+      return ty.s - tx.s || ty.v - tx.v;
+    }
+    if (gx === 1 || gx === 2) {
+      const cx = tx.i > 0 ? tx.c / tx.i : 0;
+      const cy = ty.i > 0 ? ty.c / ty.i : 0;
+      if (cy !== cx) return cy - cx;
+      return ty.i - tx.i || ty.s - tx.s;
+    }
+    return (y.st === 'active' ? 1 : 0) - (x.st === 'active' ? 1 : 0);
   });
   return list;
 }
@@ -1436,7 +1553,10 @@ function renderAdList() {
     list.innerHTML = shown.map((a) => {
       const t = adAgg(a);
       const badge = badgeFor(a, t);
-      const roasTxt = t.s > 0 ? roasPct(t.v, t.s) : '—';
+      const roasVal = t.s > 0 ? (t.v / t.s * 100) : null;
+      const roasTxt = roasVal !== null ? roasPct(t.v, t.s) : '–';
+      const roasCls = roasVal === null ? 'na' : (roasVal >= 500 ? 'is-good' : (roasVal < 300 ? 'is-bad' : ''));
+      const lowImp = t.s > 0 && t.i < 500;
       const key = a.b + '|' + a.n;
       const open = state.openWhy.has(key);
       const thumb = a.img
@@ -1451,8 +1571,11 @@ function renderAdList() {
             <div class="ad-sub">지출 ${won(t.s)} · 구매 ${n0(t.p)} · CPC ${t.c ? n0(t.s / t.c) + '원' : '–'} · CTR ${t.i ? pct1(t.c / t.i * 100) : '–'}</div>
           </div>
           <div class="ad-right">
-            <div class="ad-roas ${t.s > 0 ? '' : 'na'}">${roasTxt}</div>
-            <span class="badge ${badge.cls}">${badge.txt}</span>
+            <div class="ad-roas ${roasCls}">${roasTxt}</div>
+            <div class="ad-badges">
+              ${lowImp ? `<span class="badge b-off">데이터 부족</span>` : ''}
+              <span class="badge ${badge.cls}">${badge.txt}</span>
+            </div>
           </div>
         </div>
         ${a.why ? `<div class="ad-reason"><span class="why-tag">${/ON$/.test(a.tag || '') ? '재가동 이유' : '유지 이유'}</span>${a.why}</div>` : ''}
