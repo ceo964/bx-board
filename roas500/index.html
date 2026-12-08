@@ -1374,7 +1374,7 @@ function renderHero() {
   const heroRoasEl = document.getElementById('heroRoas');
   heroRoasEl.innerHTML = `${roas > 0 ? roas.toFixed(1) : '0.0'}% <span>/ 목표 500%</span>`;
   heroRoasEl.classList.toggle('is-good', roas >= 500);
-  heroRoasEl.classList.toggle('is-bad', total.s > 0 && roas < 500);
+  heroRoasEl.classList.toggle('is-bad', total.s > 0 && roas < 300);
   const ach = Math.min(roas / 500 * 100, 999);
   const heroGoalEl = document.getElementById('heroGoal');
   heroGoalEl.textContent = `달성률 ${ach.toFixed(1)}%`;
