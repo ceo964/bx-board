@@ -1373,12 +1373,12 @@ function renderHero() {
   const roas = total.s > 0 ? total.v / total.s * 100 : 0;
   const heroRoasEl = document.getElementById('heroRoas');
   heroRoasEl.innerHTML = `${roas > 0 ? roas.toFixed(1) : '0.0'}% <span>/ 목표 500%</span>`;
-  heroRoasEl.classList.toggle('is-good', roas >= 500);
+  heroRoasEl.classList.toggle('is-good', roas >= 400);
   heroRoasEl.classList.toggle('is-bad', total.s > 0 && roas < 300);
   const ach = Math.min(roas / 500 * 100, 999);
   const heroGoalEl = document.getElementById('heroGoal');
   heroGoalEl.textContent = `달성률 ${ach.toFixed(1)}%`;
-  heroGoalEl.classList.toggle('is-good', roas >= 500);
+  heroGoalEl.classList.toggle('is-good', roas >= 400);
   document.getElementById('heroBar').style.width = Math.min(ach, 100).toFixed(1) + '%';
 
   const gap = 500 - roas;
@@ -1425,7 +1425,7 @@ function renderBrands() {
     else if (roas >= 500) { badgeCls = 'b-ok'; badgeTxt = `목표 달성 · ${on}개`; }
     else if (roas > 0 && roas < 200) { badgeCls = 'b-cut'; badgeTxt = `저효율 · ${on}개`; }
 
-    const roasCls = roas >= 500 ? 'is-good' : (t.s > 0 && roas < 300 ? 'is-bad' : '');
+    const roasCls = roas >= 400 ? 'is-good' : (t.s > 0 && roas < 300 ? 'is-bad' : '');
 
     let comment;
     if (t.s === 0) comment = '선택 기간 집행 없음';
@@ -1555,7 +1555,7 @@ function renderAdList() {
       const badge = badgeFor(a, t);
       const roasVal = t.s > 0 ? (t.v / t.s * 100) : null;
       const roasTxt = roasVal !== null ? roasPct(t.v, t.s) : '–';
-      const roasCls = roasVal === null ? 'na' : (roasVal >= 500 ? 'is-good' : (roasVal < 300 ? 'is-bad' : ''));
+      const roasCls = roasVal === null ? 'na' : (roasVal >= 400 ? 'is-good' : (roasVal < 300 ? 'is-bad' : ''));
       const lowImp = t.s > 0 && t.i < 500;
       const key = a.b + '|' + a.n;
       const open = state.openWhy.has(key);
