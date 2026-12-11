@@ -569,7 +569,7 @@ function viewOverview() {
   }
   html += card('브랜드별 요약', p.label + ' · 실매출 · 주문 · 광고비 · 메타 ROAS',
     brandBoxes(p), '브랜드별', isAll() ? tagAll() : tagBrand());
-  html += card('최근 7일 실매출 흐름', (function(){var d=((periods().month||{}).daily||[]);return d.length?(d[0].d+' ~ '+d[d.length-1].d+' · 막대 위 숫자는 실매출(만원)'):'막대 위 숫자는 실매출(만원)';})(),
+  html += card('이번 달 일별 실매출 흐름', (function(){var d=((periods().month||{}).daily||[]);return d.length?(d[0].d+' ~ '+d[d.length-1].d+' · 막대 위 숫자는 실매출(만원)'):'막대 위 숫자는 실매출(만원)';})(),
     bars7(), '일별매출', isAll() ? '' : tagAll());
   if (!isAll()) html += '<div class="note" style="margin:-4px 4px 10px">일별 실매출은 원본이 브랜드별로 나눠 주지 않아 전 브랜드 합산이에요. 브랜드별 실매출은 위 브랜드 카드와 매출 탭 판매처 표에서 보세요.</div>';
   html += card('채널별 매출 비중', p.label + ' · 전월 같은 기간 대비', platBars(p), '채널매출', isAll() ? '' : tagBrand());
