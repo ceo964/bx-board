@@ -1079,7 +1079,7 @@ function viewCustomer() {
   const s = sec('customer');
   const p = period();
   let html = banner('<b>고객·사이트</b> · ' + esc(C.banner || s.tip || '') +
-    '<br>회원가입 숫자는 <b>' + esc(p.label) + '</b> 기준으로 바뀌고, 사이트 분석(GA4)은 12/1 하루 화면이라 기간과 무관해요.');
+    '<br>회원가입 숫자는 <b>' + esc(p.label) + '</b> 기준으로 바뀌고, 사이트 분석(GA4)은 12/1~12/9 화면(12/10 자료 아직 없음)이라 기간과 무관해요.');
   html += '<div class="subnav">' +
     [['site', '사이트 분석'], ['signup', '회원가입']].map(([k, l]) =>
       '<button class="st' + (custTab === k ? ' active' : '') + '" data-ct="' + k + '" type="button">' + l + '</button>').join('') + '</div>';
