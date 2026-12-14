@@ -1389,7 +1389,7 @@ function renderHero() {
 
   const gap = 500 - roas;
   document.getElementById('heroSub').textContent = total.s > 0
-    ? `지출 ${won(total.s)} → 전환매출 ${won(total.v)} · ${gap > 0 ? `목표까지 ${gap.toFixed(1)}%p 부족` : '목표 초과'} · 광고비율 ${(total.s / (total.v || 1) * 100).toFixed(1)}%`
+    ? `지출 ${won(total.s)} → 전환매출 ${won(total.v)} · ${gap > 0 ? `목표까지 ${gap.toFixed(1)}%p 부족` : '목표 초과'} · 광고비율 ${total.v > 0 ? (total.s / total.v * 100).toFixed(1) + '%' : '매출 0원'}`
     : '선택한 기간에 집행된 광고가 없습니다.';
 
   const ctr = total.i > 0 ? total.c / total.i * 100 : 0;
