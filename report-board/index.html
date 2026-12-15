@@ -1005,22 +1005,22 @@ function viewAds() {
     if (isAll() || isB('blackser')) {
       const ads = (BX.ads || []);
       const top3 = ads.slice(0, 3);
-      html += card('블랙서 소재 성과 상위 3', '지출 큰 순 · 11/18~12/13',
+      html += card('블랙서 소재 성과 상위 3', '지출 큰 순 · 11/18~12/15',
         '<div class="rows">' + top3.map(x => '<div class="row"><div class="nm">' + esc(x.n) +
           '<small>' + esc(x.set) + '</small><small>지출 ' + nf(x.spend) + '원 · 노출 ' + nf(x.imp) + ' · 클릭 ' + x.clk + ' · CTR ' + x.ctr + '% · CPC ' + nf(x.cpc) + '원</small></div>' +
           '<div class="val"><span class="badge">구매 ' + x.buy + '건' + (x.conv ? ' · ' + man(x.conv) : '') + '</span></div></div>').join('') + '</div>',
-        'ROAS', fixedTag('11/18~12/13'));
+        'ROAS', fixedTag('11/18~12/15'));
       html += card('블랙서 12/13 집행 소재 · ' + (BX.active || []).length + '개', '12/13 하루 · 현재 23개 전부 꺼짐',
         '<div class="rows">' + (BX.active || []).map(x => '<div class="row"><div class="nm">' + esc(x.n) +
           '<small>' + esc(x.set) + '</small><small>지출 ' + nf(x.spend) + '원 · 노출 ' + nf(x.imp) + ' · 클릭 ' + x.clk + '</small></div>' +
           '<div class="val">' + (x.ctr ? x.ctr + '%' : '-') + '</div></div>').join('') + '</div>' +
         '<div class="note">' + esc((BX.stopped || {}).note || '') + '</div>',
         '집행일수', fixedTag('12/13 화면'));
-      html += card('블랙서 광고 세트별', (BX.sets || []).length + '개 세트 · 11/18~12/13',
+      html += card('블랙서 광고 세트별', (BX.sets || []).length + '개 세트 · 11/18~12/15',
         '<div class="row4 thead thead4"><span>세트</span><span>소재</span><span>지출</span><span>노출</span><span>클릭</span></div>' +
         (BX.sets || []).map(x => '<div class="row4"><div>' + esc(x.n) + '<small style="display:block;color:var(--muted);font-size:10px">' + esc(x.status) + ' · ' + esc(x.goal) + '</small></div>' +
           '<div class="n">' + x.c + '</div><div class="n">' + nf(x.spend) + '</div><div class="n">' + nf(x.imp) + '</div><div class="n">' + x.clk + '</div></div>').join(''),
-        '광고비', fixedTag('11/18~12/13'));
+        '광고비', fixedTag('11/18~12/15'));
       html += '<section class="card"><details><summary>블랙서 소재 ' + ads.length + '개 전체</summary><div class="dbody">' +
         '<div class="rows">' + ads.map(x => '<div class="row"><div class="nm">' + esc(x.n) +
           '<small>' + esc(x.set) + ' · ' + (x.status === 'active' ? '집행 중' : '중단') + '</small></div>' +
@@ -1030,9 +1030,9 @@ function viewAds() {
     }
     if (isAll() || isB('blackser')) {
       const t30 = BX.total30 || {};
-      html += card('블랙서 · 누적 광고 요약', '11/18~12/13 · 메타 광고관리자 CSV 합계 (지금까지의 전부)',
+      html += card('블랙서 · 누적 광고 요약', '11/18~12/15 · 메타 광고관리자 CSV 합계 (지금까지의 전부)',
         '<div class="grid">' +
-        kpi('광고비', won(t30.spend), '11/18~12/13 · 광고 ' + (BX.ads || []).length + '개', '광고비') +
+        kpi('광고비', won(t30.spend), '11/18~12/15 · 광고 ' + (BX.ads || []).length + '개', '광고비') +
         kpi('노출', nf(t30.imp), '클릭 ' + nf(t30.clk) + ' · CTR ' + pct2(t30.ctr), '클릭률') +
         kpi('CPC', won(t30.cpc), 'CPM ' + won(t30.cpm), 'CPC') +
         kpi('광고 구매', (t30.buy || 0) + '건', '구매전환값 ' + won(t30.conv || 0) + ' · 메타 픽셀 기준', '광고구매') +
@@ -1392,7 +1392,7 @@ function render() {
   }
   $('#asOf').textContent = (DATA.as_of || '') + (p && p.label ? ' · ' + p.label : '');
   $('#foot').innerHTML = '출처: 블랑코어 통합 대시보드 · 8개 영역 전체 · 매일 아침 전일 마감 기준<br>' +
-    '블랙서 광고는 메타 광고관리자 CSV(11/18~12/13) 기준 · 자사몰 매출은 카페24 shop4로 직접 확인<br>' +
+    '블랙서 광고는 메타 광고관리자 CSV(11/18~12/15) 기준 · 자사몰 매출은 카페24 shop4로 직접 확인<br>' +
     '숫자 옆 <b>?</b> 를 누르면 그 지표의 계산 기준이 열립니다.';
 }
 
