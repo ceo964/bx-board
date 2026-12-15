@@ -643,14 +643,14 @@ function orderPlatformTable(S, badge) {
   const rows = all.filter(r => isAll() || r.p.indexOf(bn(curBrand)) === 0);
   if (!rows.length) return card('판매처별 주문 건수', '주문(반품 포함) / 취소 / 반품 / 실주문', emptyBox(), '주문매출', badge);
   const t = rows.reduce((a, r) => ({o: a.o + r.o, c: a.c + r.c, r: a.r + r.r, n: a.n + r.n}), {o: 0, c: 0, r: 0, n: 0});
-  return card('판매처별 주문 건수', (isAll() ? '3개 브랜드 · ' : bn(curBrand) + ' · ') + '12/1~12/13 화면',
+  return card('판매처별 주문 건수', (isAll() ? '3개 브랜드 · ' : bn(curBrand) + ' · ') + '12/1~12/15 화면',
     '<div class="row4 thead thead4"><span>판매처</span><span>주문</span><span>취소</span><span>반품</span><span>실주문</span></div>' +
     rows.map(r => '<div class="row4"><div>' + esc(r.p) + '</div><div class="n">' + r.o + '</div><div class="n">' + r.c + '</div>' +
       '<div class="n">' + r.r + '</div><div class="n"><b>' + r.n + '</b></div></div>').join('') +
     '<div class="row4" style="border-top:1px solid var(--line)"><div><b>합계</b></div><div class="n"><b>' + t.o +
       '</b></div><div class="n"><b>' + t.c + '</b></div><div class="n"><b>' + t.r +
       '</b></div><div class="n"><b>' + t.n + '</b></div></div>' +
-    '<div class="note">주문 = 취소를 뺀 주문(반품 포함) · 실주문 = 취소와 반품을 모두 뺀 수 · 이 표만 12/1~12/13 화면 값이에요.</div>',
+    '<div class="note">주문 = 취소를 뺀 주문(반품 포함) · 실주문 = 취소와 반품을 모두 뺀 수 · 이 표만 12/1~12/15 화면 값이에요.</div>',
     '주문매출', badge);
 }
 
@@ -692,9 +692,9 @@ function viewSales() {
       platSalesTable(V.platforms), '채널매출', tagBrand());
     html += card('전월 같은 기간 비교', esc(p.prev_label || '') + ' 대비',
       compareTable(V), '전월대비', isAll() ? periodTag() : tagAll());
-    html += orderPlatformTable(S, V.base_period ? periodTag() : fixedTag('12/1~12/13'));
+    html += orderPlatformTable(S, V.base_period ? periodTag() : fixedTag('12/1~12/15'));
     if (!V.base_period) {
-      html += '<div class="note" style="padding:0 4px 10px">판매처별 주문 건수는 원본 대시보드가 12/1~12/13 화면으로만 내려줘서 이 표만 그대로예요. KPI와 실매출 표, 전월 비교는 고른 기간 값입니다.</div>';
+      html += '<div class="note" style="padding:0 4px 10px">판매처별 주문 건수는 원본 대시보드가 12/1~12/15 화면으로만 내려줘서 이 표만 그대로예요. KPI와 실매출 표, 전월 비교는 고른 기간 값입니다.</div>';
     }
     html += '<section class="card"><details' + ((V.days || 0) > 10 ? '' : ' open') +
       '><summary>일별 전체 데이터 · ' + esc(p.label) + '</summary><div class="dbody">' +
@@ -721,10 +721,10 @@ function viewSales() {
         '주문일 기준 · 반품률 ' + (isAll() ? (V.return_rate || 0) : (bp && bp.orders ? Math.round(bp.returns / bp.orders * 1000) / 10 : 0)) + '%', '반품건수') +
       kpi('반품 금액', won(isAll() ? V.return_amt : (bp ? bp.return_amt : 0)), '주문 금액 대비 ' + (V.return_amt_share || 0) + '%', '반품금액') +
       kpi('취소 건수', bCan + '건', '취소율 ' + bRate + '%' + (V.base_period ? ' · ' + won(canAmt) : ''), '취소건수') +
-      kpi('반품 신청', '6건', '신청일 기준 · 503,143원 · 12/1~12/13 화면', '반품') +
+      kpi('반품 신청', '7건', '신청일 기준 · 530,263원 · 12/1~12/15 화면', '반품') +
       '</div><div class="note">' + (isAll() ? '3개 브랜드 합산이에요.' : bn(curBrand) + ' 값이에요.') +
-      (isAll() ? ' 앞의 세 숫자는 ' + esc(p.label) + ' 값이에요.' : '') + ' 신청일 기준 건수는 12/1~12/13 화면 값이라 기간을 바꿔도 그대로입니다.' +
-      (V.base_period ? '' : ' 취소 금액은 12/1~12/13 화면에만 있어요.') + '</div></div>';
+      (isAll() ? ' 앞의 세 숫자는 ' + esc(p.label) + ' 값이에요.' : '') + ' 신청일 기준 건수는 12/1~12/15 화면 값이라 기간을 바꿔도 그대로입니다.' +
+      (V.base_period ? '' : ' 취소 금액은 12/1~12/15 화면에만 있어요.') + '</div></div>';
     html += card('일별 반품 · ' + (p.short || p.label), '주문 / 반품 / 금액 / 반품률',
       '<div class="row4 thead thead4"><span>날짜</span><span>주문</span><span>반품</span><span>금액</span><span>반품률</span></div>' +
       rd.map(d => '<div class="row4"><div><b>' + esc(d.d) + '</b> <span style="color:var(--muted);font-size:10px">' + esc(d.w) + '</span></div>' +
@@ -746,7 +746,7 @@ function viewSales() {
           '<div class="row3" style="border-top:1px solid var(--line)"><div><b>합계</b></div><div class="n"><b>' + pt.r + '</b></div><div class="n"><b>' + man(pt.amt) + '</b></div><div class="n"><b>' + (pt.o ? Math.round(pt.r / pt.o * 1000) / 10 : 0) + '%</b></div></div>',
           '반품률', periodTag());
       } else {
-        html += card('판매처별 반품', bn(curBrand) + ' · 12/1~12/13', emptyBox(bn(curBrand) + '는 이 기간 반품이 0건이에요.'), '반품률', periodTag());
+        html += card('판매처별 반품', bn(curBrand) + ' · 12/1~12/15', emptyBox(bn(curBrand) + '는 이 기간 반품이 0건이에요.'), '반품률', periodTag());
       }
     }
     if (V.base_period && (isAll() || isB('mellin'))) {
@@ -760,13 +760,13 @@ function viewSales() {
         '<div class="val">' + esc(x.amt) + '원<small>' + esc(x.why) + '</small></div></div>').join('') + '</div>', '반품금액', tagBrand('mellin'));
     } else if (V.base_period) {
       const rl = (R.list || []).filter(x => x.ch.indexOf(bn(curBrand)) === 0);
-      html += card('반품 목록 · 이번 기간', bn(curBrand) + ' · 12/1~12/13',
+      html += card('반품 목록 · 이번 기간', bn(curBrand) + ' · 12/1~12/15',
         rl.length ? '<div class="rows">' + rl.map(x => '<div class="row"><div class="nm">' + esc(x.ch) +
           '<small>' + esc(x.d) + ' 신청 · 주문일 ' + esc(x.od) + '</small></div><div class="val">' + esc(x.amt) +
           '원<small>' + esc(x.why) + '</small></div></div>').join('') + '</div>' : emptyBox('이 기간 ' + bn(curBrand) + ' 반품이 없어요.'),
         '반품금액', periodTag());
     } else {
-      html += '<div class="card">' + emptyBox('판매처별 반품·사유·개별 목록은 12/1~12/13 화면에만 있어요. 고른 기간은 위 KPI와 일별 반품 표로 보시면 됩니다.') + '</div>';
+      html += '<div class="card">' + emptyBox('판매처별 반품·사유·개별 목록은 12/1~12/15 화면에만 있어요. 고른 기간은 위 KPI와 일별 반품 표로 보시면 됩니다.') + '</div>';
     }
   }
 
@@ -787,7 +787,7 @@ function viewSales() {
     html += '<div class="card flat"><div class="grid">' +
       kpi('취소 건수', bCan2 + '건', '주문일 기준 · 취소율 ' + bRate2 + '%', '취소건수') +
       kpi('취소 금액', isAll() ? won(V.cancel_amt) : (V.base_period ? won(canAmt) : '—'),
-        V.base_period ? '미입금은 뺀 값' : '12/1~12/13 화면에만 있어요', '취소금액') +
+        V.base_period ? '미입금은 뺀 값' : '12/1~12/15 화면에만 있어요', '취소금액') +
       kpi('같은 기간 주문', bOrd2 + '건', '취소를 뺀 주문 수', '주문매출') +
       kpi('일평균 취소', (Math.round((isAll() ? V.cancels : (cb ? cb.cancels : 0)) / (V.days || 1) * 10) / 10) + '건', (V.days || 1) + '일 기준', '취소건수') +
       '</div><div class="note">' + (isAll() ? '3개 브랜드 합산 · ' : bn(curBrand) + ' · ') + esc(p.label) + ' 값이에요. 기간 버튼을 바꾸면 함께 바뀝니다.</div></div>';
@@ -809,9 +809,9 @@ function viewSales() {
           '<div class="row3" style="border-top:1px solid var(--line)"><div><b>합계</b></div><div class="n"><b>' + ct.c + '</b></div><div class="n"><b>' + man(ct.amt) + '</b></div><div class="n"></div></div>',
           '취소건수', periodTag());
       } else {
-        html += card('판매처별 취소', bn(curBrand) + ' · 12/1~12/13', emptyBox(bn(curBrand) + '는 이 기간 취소가 0건이에요.'), '취소건수', periodTag());
+        html += card('판매처별 취소', bn(curBrand) + ' · 12/1~12/15', emptyBox(bn(curBrand) + '는 이 기간 취소가 0건이에요.'), '취소건수', periodTag());
       }
-      html += card('취소 사유 · 이번 기간', '12/1~12/13 화면 · 브랜드 구분 없이 전체',
+      html += card('취소 사유 · 이번 기간', '12/1~12/15 화면 · 브랜드 구분 없이 전체',
         '<div class="rows">' + C.reasons_period.map(x =>
         '<div class="row"><div class="nm">' + esc(x.n) + '</div><div class="val">' + x.c + '건 <small>' + esc(x.p) + ' · ' + won(x.amt) + '</small></div></div>').join('') + '</div>' +
         '<div class="note">사유 분류는 원본이 브랜드로 나눠 주지 않아 전체 값이에요. 브랜드별 건수는 위 판매처별 취소 표로 보세요.</div>',
@@ -826,14 +826,14 @@ function viewSales() {
         : emptyBox('이 기간 ' + bn(curBrand) + ' 취소가 없어요.'),
         '취소금액', isAll() ? '' : tagBrand());
     } else {
-      html += '<div class="card">' + emptyBox('판매처별 취소·사유·목록은 12/1~12/13 화면에만 있어요. 고른 기간은 위 KPI와 일별 취소 표로 보시면 됩니다.') + '</div>';
+      html += '<div class="card">' + emptyBox('판매처별 취소·사유·목록은 12/1~12/15 화면에만 있어요. 고른 기간은 위 KPI와 일별 취소 표로 보시면 됩니다.') + '</div>';
     }
   }
 
   if (salesTab === 'unpaid') {
     const U = S.unpaid;
     html += '<div class="card flat"><div class="grid">' + U.kpi.map(k => kpi(k.k, k.v, k.s, k.tip)).join('') +
-      '</div><div class="note">미입금은 12/1~12/13 화면 값이라 기간을 바꿔도 그대로예요 · ' + (isAll() ? '3개 브랜드 합산' : bn(curBrand)) + '</div></div>';
+      '</div><div class="note">미입금은 12/1~12/15 화면 값이라 기간을 바꿔도 그대로예요 · ' + (isAll() ? '3개 브랜드 합산' : bn(curBrand)) + '</div></div>';
     html += '<div class="card"><div class="empty">✅ ' + esc(U.note) + '</div>' +
       (isB('blackser') ? '<div class="note">블랙서 미입금은 shop4 주문 화면에서 따로 확인해야 해요(보드는 결제완료 주문만 집계).</div>' : '') + '</div>';
   }
@@ -977,11 +977,11 @@ function viewAds() {
     if (V.base_period) {
       const list = [A.mellin, A.dearweather].filter(b => isAll() || (b.name === bn(curBrand)));
       list.forEach(b => {
-        html += card(b.name + ' 소재 TOP 3', '12/1~12/13 · 위에서 고른 기간 기준',
+        html += card(b.name + ' 소재 TOP 3', '12/1~12/15 · 위에서 고른 기간 기준',
           '<div class="rows">' + b.top3.map(x => '<div class="row"><div class="nm">' + esc(x.n) +
             '<small>광고비 ' + esc(x.ad) + '원 · 구매 ' + x.buy + ' · 장바구니 ' + x.cart + ' · CTR ' + esc(x.ctr) + '</small></div>' +
             '<div class="val"><span class="badge ' + (parseInt(x.roas) >= 300 ? 'g' : (parseInt(x.roas) >= 120 ? 'y' : 'r')) + '">' + esc(x.roas) + '</span></div></div>').join('') + '</div>',
-          'ROAS', isAll() ? tagBrand(b.name === '멜린' ? 'mellin' : 'dearweather') : fixedTag('12/1~12/13'));
+          'ROAS', isAll() ? tagBrand(b.name === '멜린' ? 'mellin' : 'dearweather') : fixedTag('12/1~12/15'));
         html += card('지금 집행 중인 소재', b.name + ' · 자료 기준일 ' + (b.name === '멜린' ? '12/13' : '12/12'),
           '<div class="rows">' + b.active.map(x => '<div class="row"><div class="nm">' + esc(x.n) +
             '<small>' + (b.name === '멜린' ? '12/13' : '12/12') + ' ' + esc(x.today) + '원 · 최근 7일 ' + esc(x.w7) + '원 · 구매 ' + x.buy + '</small></div>' +
@@ -995,10 +995,10 @@ function viewAds() {
             b.platform_tbl.map(x => '<div class="row4"><div>' + esc(x.p) + '</div><div class="n">' + nf(x.ad) + '</div><div class="n">' + x.buy + '</div><div class="n">' + man(x.conv) + '</div><div class="n">' + esc(x.roas) + '</div></div>').join('') + '</div></details>' : '') +
           (b.other && b.other.length ? '<details open><summary>다른 플랫폼 광고</summary><div class="dbody"><div class="rows">' +
             b.other.map(x => '<div class="row"><div class="nm">' + esc(x.n) + '<small>' + esc(x.s) + '</small></div><div class="val" style="font-size:11px">' + esc(x.m) + '</div></div>').join('') + '</div></div></details>' : ''),
-          '채널매출', fixedTag('12/1~12/13'));
+          '채널매출', fixedTag('12/1~12/15'));
       });
     } else {
-      if (!isB('blackser')) html += '<div class="note" style="padding:0 4px 10px">소재별 TOP 3·집행 중인 소재·채널별 광고 표는 12/1~12/13 화면 기준 자료예요. 위의 기간 요약과 채널 ROAS, 일별 광고는 고른 기간 값입니다.</div>';
+      if (!isB('blackser')) html += '<div class="note" style="padding:0 4px 10px">소재별 TOP 3·집행 중인 소재·채널별 광고 표는 12/1~12/15 화면 기준 자료예요. 위의 기간 요약과 채널 ROAS, 일별 광고는 고른 기간 값입니다.</div>';
     }
 
     /* 블랙서 소재 */
@@ -1311,24 +1311,24 @@ function viewAcct() {
     '<div class="row3 thead thead3"><span>구분</span><span>줄 수</span><span>금액</span><span>비중</span></div>' +
     bt.map(x => '<div class="row3"><div>' + (x.id === 'common' ? '<span class="badge">' + esc(x.name) + '</span>' : tagBrand(x.id)) +
       '</div><div class="n">' + x.c + '</div><div class="n">' + nf(x.amt) + '</div>' +
-      '<div class="n">' + (A.kpi && A.kpi[0] ? Math.round(x.amt / 9369936 * 100) + '%' : '') + '</div></div>').join('') +
-    '<div class="note">사입 47줄(3,597,500원)은 브랜드 칸이 없어 블랑코어 공통으로 들어가 있어요. 어느 브랜드 사입인지 시트에 적혀 있지 않습니다.</div>',
+      '<div class="n">' + (A.kpi && A.kpi[0] ? Math.round(x.amt / 9533780 * 100) + '%' : '') + '</div></div>').join('') +
+    '<div class="note">사입 41줄(3,102,500원)은 브랜드 칸이 없어 블랑코어 공통으로 들어가 있어요. 어느 브랜드 사입인지 시트에 적혀 있지 않습니다.</div>',
     '월비용장부', isAll() ? '' : (curBrand === 'blackser' ? tagBrand('blackser') : tagBrand()));
 
   if (isB('blackser')) {
     html += card('블랙서 · 장부에 없는 지출', '메타 CSV로는 확인되는데 월 예산 시트에 없는 줄',
       '<div class="rows">' +
       '<div class="row"><div class="nm">블랙서 메타 광고<small>11/18~11/30 · 오픈이벤트 세트</small></div><div class="val">61,423원<small>장부에 없음</small></div></div>' +
-      '<div class="row"><div class="nm">블랙서 메타 광고<small>12/1~12/13 · 프리오더 세트</small></div><div class="val">172,124원<small>12월 장부 확인 전</small></div></div>' +
-      '</div><div class="note">월 예산 시트 66줄에 블랙서 광고 줄이 없어요. 마케팅팀에 넣을지 확인이 필요합니다.</div>',
+      '<div class="row"><div class="nm">블랙서 메타 광고<small>12/1~12/15 · 프리오더 세트</small></div><div class="val">214,181원<small>12월 장부 확인 전</small></div></div>' +
+      '</div><div class="note">월 예산 시트 71줄에 블랙서 광고 줄이 없어요. 마케팅팀에 넣을지 확인이 필요합니다.</div>',
       '놓친지출', tagBrand('blackser'));
     html += blaxerLaunch('회계');
     return html;
   }
 
-  html += card('11월 구역별 지출', '월 예산 시트 · 66줄',
+  html += card('11월 구역별 지출', '월 예산 시트 · 71줄',
     '<div class="rows">' + A.groups.map(g => '<div class="row"><div class="nm">' + esc(g.n) + '<small>' + g.c + '줄</small></div>' +
-      '<div class="val">' + won(g.v) + '<small>' + Math.round(g.v / 9369936 * 100) + '%</small></div></div>').join('') + '</div>',
+      '<div class="val">' + won(g.v) + '<small>' + Math.round(g.v / 9533780 * 100) + '%</small></div></div>').join('') + '</div>',
     '월비용장부', tagCommon());
 
   const novRows = A.november.filter(x => isAll() || x.brand === curBrand || x.brand === 'common');
