@@ -595,7 +595,7 @@ function platSalesTable(rows, p) {
   if (!list.length) return emptyBox();
   const known = list.filter(x => typeof x.amt === 'number');
   const max = Math.max.apply(null, known.map(x => x.amt).concat([1]));
-  const sum = list.reduce((a, x) => a + (x.brand !== 'blackser' && typeof x.amt === 'number' ? x.amt : 0), 0);
+  const sum = list.reduce((a, x) => a + (typeof x.amt === 'number' ? x.amt : 0), 0);
   const blkSum = list.reduce((a, x) => a + (x.brand === 'blackser' && typeof x.amt === 'number' ? x.amt : 0), 0);
   const hasNull = list.some(x => typeof x.amt !== 'number');
   return '<div class="rows">' + list.map(x => {
@@ -610,7 +610,7 @@ function platSalesTable(rows, p) {
   }).join('') +
     '<div class="row" style="border-top:1px solid var(--line);margin-top:2px">' +
     '<div class="nm"><b>합계</b><small>' + (isAll() ? '3개 브랜드' : bn(curBrand)) + ' · 채널 ' + list.length + '개</small></div>' +
-    '<div class="val"><b>' + won(sum) + '</b><small>' + (blkSum ? '블랙서 shop4 ' + won(blkSum) + ' 별도' : (hasNull ? '블랙서는 미연동(빠짐)' : '실매출과 일치')) + '</small></div></div>' +
+    '<div class="val"><b>' + won(sum) + '</b><small>' + (hasNull ? '미연동 채널이 있어 합계가 다를 수 있어요' : '실매출과 일치') + '</small></div></div>' +
     '</div>';
 }
 
@@ -678,8 +678,8 @@ function viewSales() {
         '<div class="row"><div class="nm">상품금액<small>네이버페이 선불금 결제분 포함 · 0원 테스트 주문 제외</small></div><div class="val">' + won(s4p.amount || 0) + '</div></div>' +
         '</div><div class="note">' + esc(s4.note || '') + '</div>', '실매출', tagBrand());
       html += card('블랙서 · 이 기간 광고', esc(p.label) + ' · 메타 CSV 기준',
-        '<div class="rows"><div class="row"><div class="nm">광고비<small>노출 ' + nf(((pvAds().blaxer || {}).imp) || 0) + ' · 클릭 ' + nf(((pvAds().blaxer || {}).clk) || 0) + '</small></div><div class="val">' + won(b.ad_spend) + '</div></div>' +
-        '<div class="row"><div class="nm">광고 구매<small>구매전환값 ' + won(((pvAds().blaxer || {}).conv) || 0) + ' · ROAS ' + ((pvAds().blaxer || {}).roas || 0) + '%</small></div><div class="val">' + nf(((pvAds().blaxer || {}).buy) || 0) + '건</div></div></div>',
+        '<div class="rows"><div class="row"><div class="nm">광고비<small>대시보드 메타 구매 목표 캠페인 기준</small></div><div class="val">' + won(b.ad_spend) + '</div></div>' +
+        '<div class="row"><div class="nm">광고 구매<small>구매전환값 ' + won(b.conv || 0) + ' · ROAS ' + (b.roas || 0) + '%</small></div><div class="val">' + nf(b.buy || 0) + '건</div></div></div>',
         '광고비', tagBrand());
       return html;
     }
