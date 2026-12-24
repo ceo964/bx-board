@@ -927,7 +927,7 @@ function viewAds() {
           '<div class="row"><div class="nm">' + esc(b.name) + (b.linked === false ? ' <span class="badge">자사몰 미연동</span>' : '') +
           '<small>광고비 ' + won(b.ad_spend) + ' → 전환 ' + won(b.conv) + (b.buy != null ? ' · 광고 구매 ' + b.buy + '건' : '') + '</small></div>' +
           '<div class="val"><span class="badge ' + (b.linked === false ? '' : (b.roas >= 300 ? 'g' : (b.roas >= 120 ? 'y' : 'r'))) + '">' + (b.linked === false ? '구매 0' : b.roas + '%') + '</span></div></div>').join('') + '</div>' +
-        '<div class="note">위 합계는 원본 대시보드 기준이에요(블랙서는 구매 목표 캠페인 ' + won(((brands.find(function(x){return x.id==="blackser";})||{}).ad_spend) || 0) + '원). 아래 블랙서 소재·세트·일별은 메타 광고관리자 CSV(전체 캠페인) 기준이라 프로필방문·트래픽 캠페인이 더해져 이 기간 ' + won(BXP.spend) + '원이에요(구매 목표 합계에는 넣지 않아요).</div>',
+        '<div class="note">위 합계는 원본 대시보드 기준이에요(블랙서는 구매 목표 캠페인 ' + won(((brands.find(function(x){return x.id==="blackser";})||{}).ad_spend) || 0) + '). 아래 블랙서 소재·세트·일별은 메타 광고관리자 CSV(전체 캠페인) 기준이라 프로필방문·트래픽 캠페인이 더해져 이 기간 ' + won(BXP.spend) + '이에요(구매 목표 합계에는 넣지 않아요).</div>',
         '광고비', tagAll());
     } else if (me && me.linked === false) {
       html += card('블랙서 광고 요약 · ' + (p.short || p.label), '메타 광고관리자 CSV 기준 · 자사몰 구매 미연동',
