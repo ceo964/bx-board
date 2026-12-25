@@ -429,7 +429,7 @@ function kpiRow(p) {
     kpi('실 주문건', p.orders_net + '건', '취소 ' + p.cancels + ' · 반품 ' + p.returns + ' 제외', '실주문') +
     kpi('반품 · 취소', p.returns + ' / ' + p.cancels + '건', '반품 ' + won(p.return_amt) + (p.return_rate != null ? ' · ' + p.return_rate + '%' : ''), '반품률') +
     kpi('광고비', won(p.ad_spend), '3개 브랜드 · ROAS ' + roas + '%', 'ROAS') +
-    kpi('신규 가입', p.signups + '명', (p.signup_prev != null ? '전월 ' + p.signup_prev + '명 · ' + (p.signup_pct === '신규' ? '신규' : (p.signup_pct > 0 ? '▲' : '▼') + Math.abs(p.signup_pct) + '%') : ''), '가입인원') +
+    kpi('신규 가입', p.signups + '명', (p.signup_prev != null ? '전월 ' + p.signup_prev + '명 · ' + (p.signup_pct === '신규' ? '신규' : (p.signup_pct > 0 ? '▲ ' : (p.signup_pct < 0 ? '▼ ' : '')) + Math.abs(p.signup_pct) + '%') : ''), '가입인원') +
     '</div>';
 }
 
